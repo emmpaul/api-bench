@@ -1,0 +1,36 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
+namespace AbpApi.Http;
+
+public class StrictIntegerBinder : IModelBinder
+{
+    public Task BindModelAsync(ModelBindingContext context)
+    {
+        var value = context.ValueProvider.GetValue(context.ModelName);
+        if (value == ValueProviderResult.None)
+        {
+            return Task.CompletedTask;
+        }
+
+        context.ModelState.SetModelValue(context.ModelName, value);
+        if (int.TryParse(value.FirstValue, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+        {
+            context.Result = ModelBindingResult.Success(number);
+        }
+        else
+        {
+            context.ModelState.TryAddModelError(context.ModelName, "Entier attendu.");
+        }
+
+        return Task.CompletedTask;
+    }
+}
+
+public class StrictIntegerBinderProvider : IModelBinderProvider
+{
+    private static readonly StrictIntegerBinder Binder = new();
+
+    public IModelBinder? GetBinder(ModelBinderProviderContext context) =>
+        context.Metadata.UnderlyingOrModelType == typeof(int) ? Binder : null;
+}

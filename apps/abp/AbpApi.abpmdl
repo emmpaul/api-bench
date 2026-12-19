@@ -1,52 +1,6 @@
 {
   "template": "app-nolayers",
-  "imports": {
-    "Volo.Abp.LeptonXLiteTheme": {
-      "version": "5.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    },
-    "Volo.Abp.Account": {
-      "version": "10.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    },
-    "Volo.Abp.OpenIddict": {
-      "version": "10.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    },
-    "Volo.Abp.Identity": {
-      "version": "10.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    },
-    "Volo.Abp.TenantManagement": {
-      "version": "10.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    },
-    "Volo.Abp.SettingManagement": {
-      "version": "10.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    },
-    "Volo.Abp.PermissionManagement": {
-      "version": "10.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    },
-    "Volo.Abp.FeatureManagement": {
-      "version": "10.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    },
-    "Volo.Abp.BlobStoring.Database": {
-      "version": "10.7.0",
-      "isInstalled": true,
-      "creationTime": "12/19/2026 10:22:55 +00:00"
-    }
-  },
+  "imports": {},
   "packages": {
     "AbpApi": {
       "path": "AbpApi/AbpApi.abppkg"

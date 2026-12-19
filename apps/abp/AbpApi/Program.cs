@@ -1,8 +1,4 @@
-using System;
-using AbpApi.Data;
 using Serilog;
-using Serilog.Events;
-using Volo.Abp.Data;
 
 namespace AbpApi;
 
@@ -11,61 +7,34 @@ public class Program
     public async static Task<int> Main(string[] args)
     {
         Log.Logger = new LoggerConfiguration()
-            .WriteTo.Async(c => c.File("Logs/logs.txt"))
             .WriteTo.Async(c => c.Console())
             .CreateBootstrapLogger();
 
         try
         {
             var builder = WebApplication.CreateBuilder(args);
-            builder.Host.AddAppSettingsSecretsJson()
+            builder.Host
                 .UseAutofac()
                 .UseSerilog((context, services, loggerConfiguration) =>
                 {
-                    if (IsMigrateDatabase(args))
-                    {
-                        loggerConfiguration
-                            .MinimumLevel.Override("Volo.Abp", LogEventLevel.Warning)
-                            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-                            .WriteTo.Async(c => c.Console(standardErrorFromLevel: LogEventLevel.Error));
-                    }
-                    else
-                    {
-                        loggerConfiguration
-                            .ReadFrom.Configuration(context.Configuration)
-                            .ReadFrom.Services(services)
-                            .WriteTo.Async(c => c.AbpStudio(services));
-                    }
+                    loggerConfiguration
+                        .ReadFrom.Configuration(context.Configuration)
+                        .ReadFrom.Services(services);
                 });
-            if (IsMigrateDatabase(args))
+
+            if (builder.Configuration["PORT"] is { Length: > 0 } port)
             {
-                builder.Services.AddDataMigrationEnvironment();
+                builder.WebHost.UseUrls($"http://+:{port}");
             }
+
             await builder.AddApplicationAsync<AbpApiModule>();
             var app = builder.Build();
             await app.InitializeApplicationAsync();
-
-            if (IsMigrateDatabase(args))
-            {
-                await app.Services.GetRequiredService<AbpApiDbMigrationService>().MigrateAsync();
-                var previous = Console.ForegroundColor;
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("Migration completed.");
-                Console.ForegroundColor = previous;
-                return 0;
-            }
-
-            Log.Information("Starting AbpApi.");
             await app.RunAsync();
             return 0;
         }
         catch (Exception ex)
         {
-            if (ex is HostAbortedException)
-            {
-                throw;
-            }
-
             Log.Fatal(ex, "AbpApi terminated unexpectedly!");
             return 1;
         }
@@ -73,10 +42,5 @@ public class Program
         {
             Log.CloseAndFlush();
         }
-    }
-
-    private static bool IsMigrateDatabase(string[] args)
-    {
-        return args.Any(x => x.Contains("--migrate-database", StringComparison.OrdinalIgnoreCase));
     }
 }

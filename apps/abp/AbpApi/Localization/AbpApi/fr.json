@@ -1,8 +1,16 @@
 {
- "culture": "fr",
- "texts": {
-  "Welcome_Title": "Bienvenue",
-  "Welcome_Text": "Il s'agit d'un modèle de démarrage d'application minimaliste à une seule couche pour le cadre ABP.",
-  "Menu:Home": "Accueil"
- }
+  "culture": "fr",
+  "texts": {
+    "AbpApi:invalid_session": "Session absente, inconnue ou expirée.",
+    "AbpApi:code_refused": "Code refusé.",
+    "AbpApi:too_many_attempts": "Trop d'essais ; réessayer plus tard.",
+    "AbpApi:product_not_found": "Produit inconnu.",
+    "AbpApi:wrong_session_kind": "Cette session ne permet pas cette opération.",
+    "AbpApi:product_unavailable": "Un produit n'est pas disponible.",
+    "AbpApi:cart_empty": "Le panier est vide.",
+    "AbpApi:payment_declined": "Paiement refusé.",
+    "AbpApi:order_not_found": "Commande inconnue.",
+    "AbpApi:voucher_already_booked": "Ce bon ne peut plus être réservé.",
+    "AbpApi:no_code_available": "Plus aucun code chez le fournisseur."
+  }
 }

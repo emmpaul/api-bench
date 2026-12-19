@@ -1,0 +1,10 @@
+services:
+  abp:
+    extends:
+      file: docker/app-base.yaml
+      service: app-base
+    build: ./apps/abp
+    environment:
+      PORT: "5002"
+    ports:
+      - "127.0.0.1:5012:5002"

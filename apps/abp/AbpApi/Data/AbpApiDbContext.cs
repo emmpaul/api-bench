@@ -1,23 +1,14 @@
+using AbpApi.Entities;
 using Microsoft.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
-using Volo.Abp.EntityFrameworkCore.Modeling;
-using Volo.Abp.AuditLogging.EntityFrameworkCore;
-using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
-using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
-using Volo.Abp.FeatureManagement.EntityFrameworkCore;
-using Volo.Abp.Identity.EntityFrameworkCore;
-using Volo.Abp.OpenIddict.EntityFrameworkCore;
-using Volo.Abp.PermissionManagement.EntityFrameworkCore;
-using Volo.Abp.SettingManagement.EntityFrameworkCore;
-using Volo.Abp.TenantManagement.EntityFrameworkCore;
 
 namespace AbpApi.Data;
 
 public class AbpApiDbContext : AbpDbContext<AbpApiDbContext>
 {
-
-    public const string DbTablePrefix = "App";
-    public const string DbSchema = null;
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<TaxRate> TaxRates => Set<TaxRate>();
 
     public AbpApiDbContext(DbContextOptions<AbpApiDbContext> options)
         : base(options)
@@ -28,19 +19,37 @@ public class AbpApiDbContext : AbpDbContext<AbpApiDbContext>
     {
         base.OnModelCreating(builder);
 
-        /* Include modules to your migration db context */
+        builder.Entity<Product>(product =>
+        {
+            product.ToView("product", "app");
+            product.HasKey(p => new { p.CatalogId, p.Lang, p.ProductId });
+            product.Property(p => p.CatalogId).HasColumnName("catalog_id");
+            product.Property(p => p.Lang).HasColumnName("lang").HasMaxLength(2).IsFixedLength();
+            product.Property(p => p.ProductId).HasColumnName("product_id");
+            product.Property(p => p.Name).HasColumnName("name").HasMaxLength(200);
+            product.Property(p => p.Description).HasColumnName("description").HasMaxLength(1000);
+            product.Property(p => p.CategoryId).HasColumnName("category_id");
+            product.Property(p => p.RegionId).HasColumnName("region_id");
+            product.Property(p => p.Supplier).HasColumnName("supplier").HasMaxLength(100);
+            product.Property(p => p.Price).HasColumnName("price").HasPrecision(12, 2);
+        });
 
-        builder.ConfigureSettingManagement();
-        builder.ConfigureBackgroundJobs();
-        builder.ConfigureAuditLogging();
-        builder.ConfigureFeatureManagement();
-        builder.ConfigurePermissionManagement();
-        builder.ConfigureBlobStoring();
-        builder.ConfigureIdentity();
-        builder.ConfigureOpenIddict();
-        builder.ConfigureTenantManagement();
+        builder.Entity<Category>(category =>
+        {
+            category.ToView("category", "app");
+            category.HasKey(c => new { c.Lang, c.CategoryId });
+            category.Property(c => c.Lang).HasColumnName("lang").HasMaxLength(2).IsFixedLength();
+            category.Property(c => c.CategoryId).HasColumnName("category_id");
+            category.Property(c => c.Name).HasColumnName("name").HasMaxLength(100);
+        });
 
-        /* Configure your own entities here */
+        builder.Entity<TaxRate>(tax =>
+        {
+            tax.ToView("tax_rate", "app");
+            tax.HasKey(t => t.Code);
+            tax.Property(t => t.Code).HasColumnName("tax_code").HasMaxLength(10);
+            tax.Property(t => t.Rate).HasColumnName("rate").HasPrecision(9, 5);
+            tax.Property(t => t.Position).HasColumnName("position");
+        });
     }
 }
-
