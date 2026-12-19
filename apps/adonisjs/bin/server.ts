@@ -9,6 +9,8 @@
 |
 */
 
+import cluster from 'node:cluster'
+
 await import('reflect-metadata')
 const { Ignitor, prettyPrintError } = await import('@adonisjs/core/ignitor')
 
@@ -34,8 +36,12 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
     app.booting(async () => {
       await import('#start/env')
     })
-    app.listen('SIGTERM', () => app.terminate())
-    app.listenIf(app.managedByPm2, 'SIGINT', () => app.terminate())
+    app.ready(() => {
+      app.listen('SIGTERM', async () => {
+        await app.terminate()
+        cluster.worker?.disconnect()
+      })
+    })
   })
   .httpServer()
   .start()

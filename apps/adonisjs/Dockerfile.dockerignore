@@ -1,0 +1,15 @@
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/adonisjs/package.json
+!apps/adonisjs/adonisrc.ts
+!apps/adonisjs/tsconfig.json
+!apps/adonisjs/ace.js
+!apps/adonisjs/.adonisjs
+!apps/adonisjs/app
+!apps/adonisjs/bin
+!apps/adonisjs/config
+!apps/adonisjs/providers
+!apps/adonisjs/start
+!apps/adonisjs/tests

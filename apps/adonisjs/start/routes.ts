@@ -1,37 +1,22 @@
-/*
-|--------------------------------------------------------------------------
-| Routes file
-|--------------------------------------------------------------------------
-|
-| The routes file is used for defining the HTTP routes.
-|
-*/
-
+import { controllers } from '#generated/controllers'
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
-import { controllers } from '#generated/controllers'
 
-router.get('/', () => {
-  return { hello: 'world' }
-})
+router.get('ping', () => ({ status: 'ok' }))
+router.post('sessions', [controllers.Sessions, 'store']).use(middleware.jsonBody())
+router.get('categories', [controllers.Categories, 'index'])
 
 router
   .group(() => {
+    router.get('products', [controllers.Products, 'index'])
+    router.get('products/:id', [controllers.Products, 'show'])
+    router.get('orders/:number', [controllers.Orders, 'show'])
     router
       .group(() => {
-        router.post('signup', [controllers.NewAccount, 'store'])
-        router.post('login', [controllers.AccessTokens, 'store'])
+        router.put('cart', [controllers.Carts, 'update'])
+        router.post('checkout', [controllers.Orders, 'store'])
+        router.post('bookings', [controllers.Bookings, 'store'])
       })
-      .prefix('auth')
-      .as('auth')
-
-    router
-      .group(() => {
-        router.get('profile', [controllers.Profile, 'show'])
-        router.post('logout', [controllers.AccessTokens, 'destroy'])
-      })
-      .prefix('account')
-      .as('profile')
-      .use(middleware.auth())
+      .use(middleware.jsonBody())
   })
-  .prefix('/api/v1')
+  .use(middleware.customerSession())
