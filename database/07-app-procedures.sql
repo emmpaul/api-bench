@@ -93,6 +93,7 @@ BEGIN
         SELECT 1 FROM app.product p WHERE p.catalog_id = @catalog_id AND p.lang = N'fr' AND p.product_id = c.product_id))
     BEGIN SELECT 'product_unavailable' AS outcome; RETURN; END
     BEGIN TRAN;
+    SELECT @session_id = session_id FROM app.session WITH (UPDLOCK, ROWLOCK) WHERE session_id = @session_id;
     DELETE app.cart_line WHERE session_id = @session_id;
     INSERT app.cart_line (session_id, product_id, quantity) SELECT @session_id, product_id, quantity FROM @cart;
     COMMIT;

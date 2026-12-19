@@ -1,6 +1,7 @@
 // Droits, procédure legacy, règles des procédures et vérifications. Remet la base à l'état initial.
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
+import { setTimeout } from 'node:timers/promises'
 import { query, runFile, runSql } from '../../scripts/lib/sql.mjs'
 
 const asApi = { user: 'bench_api' }
@@ -86,6 +87,17 @@ test('un jeton valide suivi de caractères en trop est inconnu', async () => {
   assert.equal((await query(`EXEC app.GetBalance '${token}'`, asApi))[0][0], 'ok')
   assert.equal((await query(`EXEC app.GetBalance '${token}x'`, asApi))[0][0], 'unknown_session')
   assert.equal((await query(`EXEC app.GetReceipt '${token}x', 'W1'`, asApi))[0][0], 'unknown_session')
+})
+test('deux paniers de la même session passent l\'un après l\'autre, sans interblocage possible', async () => {
+  const [code] = await card('50.00')
+  const { token } = await enter(code)
+  const save = `EXEC app.SaveCart '${token}', N'[{"productId":7,"quantity":1}]'`
+  const otherCart = runSql(`BEGIN TRAN; SELECT session_id FROM app.session WITH (UPDLOCK, ROWLOCK)
+    WHERE session_id = (SELECT session_id FROM app.session WHERE token_hash = HASHBYTES('SHA2_256', '${token}')); WAITFOR DELAY '00:00:02'; COMMIT;`)
+  await setTimeout(700)
+  await assert.rejects(runSql(`SET LOCK_TIMEOUT 200; ${save}`, asApi), /Msg 1222/)
+  await otherCart
+  assert.deepEqual(await query(save, asApi), [['ok']])
 })
 test('lock : refuse de travailler sans transaction', () =>
   assert.rejects(runSql("EXEC app.LockOrder 'x', 'attempt-1'", asApi), /LockOrder exige une transaction/))
