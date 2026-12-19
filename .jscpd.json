@@ -1,0 +1,11 @@
+{
+  "minLines": 8,
+  "minTokens": 70,
+  "mode": "weak",
+  "gitignore": true,
+  "format": ["csharp", "typescript", "javascript", "python", "ruby", "php", "sql"],
+  "ignore": [
+    "**/node_modules/**", "**/bin/Debug/**", "**/bin/Release/**", "**/obj/**", "**/vendor/**", "**/.venv/**", "**/build/**", "**/dist/**",
+    "**/Migrations/**", "**/migrations/**", "**/.claude/**", "**/.cursor/**", "**/.agents/**", "**/wwwroot/**", "results/**"
+  ]
+}
