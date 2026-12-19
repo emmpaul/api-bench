@@ -1,0 +1,9 @@
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/nestjs/package.json
+!apps/nestjs/nest-cli.json
+!apps/nestjs/tsconfig.json
+!apps/nestjs/tsconfig.build.json
+!apps/nestjs/src

@@ -1,0 +1,12 @@
+services:
+  nestjs:
+    extends:
+      file: docker/app-base.yaml
+      service: app-base
+    build:
+      context: .
+      dockerfile: apps/nestjs/Dockerfile
+    environment:
+      PORT: "5003"
+    ports:
+      - "127.0.0.1:5013:5003"
