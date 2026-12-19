@@ -1,9 +1,16 @@
 {
   "culture": "en",
   "texts": {
-    "AppName": "AbpApi",
-    "Welcome_Title": "Welcome",
-    "Welcome_Text": "This is a minimalist, single layer application startup template for the ABP Framework.",
-    "Menu:Home": "Home"
+    "AbpApi:invalid_session": "Missing, unknown or expired session.",
+    "AbpApi:code_refused": "Code refused.",
+    "AbpApi:too_many_attempts": "Too many attempts; try again later.",
+    "AbpApi:product_not_found": "Unknown product.",
+    "AbpApi:wrong_session_kind": "This session does not allow this operation.",
+    "AbpApi:product_unavailable": "A product is not available.",
+    "AbpApi:cart_empty": "The cart is empty.",
+    "AbpApi:payment_declined": "Payment declined.",
+    "AbpApi:order_not_found": "Unknown order.",
+    "AbpApi:voucher_already_booked": "This voucher can no longer be booked.",
+    "AbpApi:no_code_available": "The supplier has no code left."
   }
 }

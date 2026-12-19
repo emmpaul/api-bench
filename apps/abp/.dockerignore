@@ -1,0 +1,8 @@
+*
+!NuGet.Config
+!common.props
+!AbpApi
+AbpApi/bin/
+AbpApi/obj/
+AbpApi/Properties/
+AbpApi/appsettings.Development.json
