@@ -1,0 +1,15 @@
+services:
+  adonisjs:
+    extends:
+      file: docker/app-base.yaml
+      service: app-base
+    build:
+      context: .
+      dockerfile: apps/adonisjs/Dockerfile
+    environment:
+      PORT: '5004'
+      HOST: 0.0.0.0
+      LOG_LEVEL: warn
+      APP_KEY: api-bench-local-application-key-1
+    ports:
+      - '127.0.0.1:5014:5004'
