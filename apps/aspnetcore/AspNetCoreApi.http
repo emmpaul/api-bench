@@ -1,6 +1,11 @@
-@AspNetCoreApi_HostAddress = http://localhost:5223
+@host = http://localhost:5001
 
-GET {{AspNetCoreApi_HostAddress}}/weatherforecast/
+GET {{host}}/ping
+Accept: application/json
+
+###
+
+GET {{host}}/categories?lang=en
 Accept: application/json
 
 ###

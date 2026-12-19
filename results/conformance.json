@@ -1,0 +1,46 @@
+[
+ {
+  "app": "aspnetcore",
+  "case": "hold",
+  "tests": 86,
+  "pass": 85,
+  "fail": 0,
+  "skipped": 1,
+  "failures": [],
+  "violations": [],
+  "date": "2026-12-19"
+ },
+ {
+  "app": "aspnetcore",
+  "case": "lock",
+  "tests": 86,
+  "pass": 85,
+  "fail": 0,
+  "skipped": 1,
+  "failures": [],
+  "violations": [],
+  "date": "2026-12-19"
+ },
+ {
+  "app": "aspnetcore",
+  "case": "cache",
+  "tests": 86,
+  "pass": 85,
+  "fail": 0,
+  "skipped": 1,
+  "failures": [],
+  "violations": [],
+  "date": "2026-12-19"
+ },
+ {
+  "app": "aspnetcore",
+  "case": "next",
+  "tests": 86,
+  "pass": 85,
+  "fail": 0,
+  "skipped": 1,
+  "failures": [],
+  "violations": [],
+  "date": "2026-12-19"
+ }
+]

@@ -28,7 +28,7 @@ Le cas simulé, entièrement fictif : un portail de cartes-cadeaux posé sur une
 
 | Dossier | Framework | Accès à SQL Server | Port | Base |
 | --- | --- | --- | --- | --- |
-| `apps/aspnetcore` | ASP.NET Core (.NET 10) | EF Core | 5001 | `bench_aspnetcore` |
+| `apps/aspnetcore` | ASP.NET Core (.NET 10) | EF Core | 5001 | `bench_core` |
 | `apps/abp` | ABP, une seule couche, sans UI | EF Core | 5002 | `bench_abp` |
 | `apps/nestjs` | NestJS | TypeORM, `mssql` | 5003 | `bench_nestjs` |
 | `apps/adonisjs` | AdonisJS | Lucid, `tedious` | 5004 | `bench_adonisjs` |
