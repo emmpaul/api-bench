@@ -1,0 +1,11 @@
+# docker compose -f compose.yaml -f apps/aspnetcore/compose.yaml up -d --build aspnetcore
+services:
+  aspnetcore:
+    extends:
+      file: docker/app-base.yaml
+      service: app-base
+    build: ./apps/aspnetcore
+    environment:
+      PORT: "5001"
+    ports:
+      - "127.0.0.1:5011:5001"
