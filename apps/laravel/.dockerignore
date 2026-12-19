@@ -1,0 +1,15 @@
+.ai
+.claude
+.env
+.env.example
+.mcp.json
+boost.json
+bootstrap/cache/*.php
+CLAUDE.md
+compose.yaml
+Dockerfile
+NOTES.md
+storage/framework/cache/data/*
+storage/logs/*
+tests
+vendor
