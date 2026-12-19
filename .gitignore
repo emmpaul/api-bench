@@ -1,0 +1,33 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.test
+!.env.testing
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# .NET
+bin/
+obj/
+*.pfx
+*.user
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Rails (bin/ contient les binstubs, à versionner)
+!apps/rails/bin/
+apps/rails/config/master.key
+apps/rails/log/*
+apps/rails/tmp/*
+apps/rails/storage/*
+!apps/rails/**/.keep
+
+# Adonis (bin/ contient les points d'entrée)
+!apps/adonisjs/bin/
