@@ -1,0 +1,10 @@
+services:
+  django:
+    extends:
+      file: docker/app-base.yaml
+      service: app-base
+    build: ./apps/django
+    environment:
+      PORT: "5005"
+    ports:
+      - "127.0.0.1:5015:5005"
