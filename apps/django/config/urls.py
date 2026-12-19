@@ -1,22 +1,19 @@
-"""
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-from django.contrib import admin
 from django.urls import path
 
+from portal import errors, views
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("ping", views.PingView.as_view()),
+    path("sessions", views.SessionsView.as_view()),
+    path("categories", views.CategoriesView.as_view()),
+    path("products", views.ProductsView.as_view()),
+    path("products/<str:product_id>", views.ProductView.as_view()),
+    path("cart", views.CartView.as_view()),
+    path("checkout", views.CheckoutView.as_view()),
+    path("orders/<str:number>", views.OrderView.as_view()),
+    path("bookings", views.BookingsView.as_view()),
 ]
+
+handler400 = errors.bad_request
+handler404 = errors.route_not_found
+handler500 = errors.server_error
