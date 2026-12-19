@@ -14,7 +14,7 @@ export const options = {
   thresholds: Object.fromEntries(steps.flatMap((rate) => [
     [`read_ms{stage:r${rate}}`, [{ threshold: 'p(95)<500', abortOnFail: true, delayAbortEval: '4s' }]],
     [`unexpected_errors{stage:r${rate}}`, [{ threshold: 'rate<0.01', abortOnFail: true, delayAbortEval: '4s' }]],
-    [`dropped_iterations{stage:r${rate}}`, ['count>=0']],
+    [`dropped_iterations{scenario:r${rate}}`, ['count>=0']],
   ])),
 }
 export default function () { call('GET', '/ping', { op: 'ping', timeout: '5s', tags: { stage: __ENV.STAGE } }) }

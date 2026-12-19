@@ -17,7 +17,7 @@ export const options = {
   thresholds: Object.fromEntries(steps.flatMap((rate) => [
     [`read_ms{stage:r${rate}}`, [{ threshold: 'p(95)<500', abortOnFail: true, delayAbortEval: `${Math.max(seconds - 2, 3)}s` }]],
     [`unexpected_errors{stage:r${rate}}`, [{ threshold: 'rate<0.01', abortOnFail: true, delayAbortEval: `${Math.max(seconds - 2, 3)}s` }]],
-    [`dropped_iterations{stage:r${rate}}`, ['count>=0']],
+    [`dropped_iterations{scenario:r${rate}}`, ['count>=0']],
     ...['categories', 'list_name', 'list_category', 'list_price', 'search', 'detail'].map((op) => [`read_ms{stage:r${rate},op:${op}}`, ['max>=0']]),
   ])),
 }

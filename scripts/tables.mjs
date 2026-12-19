@@ -53,7 +53,7 @@ const stageRows = (test) => groups(test).flatMap((group) => stagesOf(group).map(
   const tag = `{stage:r${rate}}`
   const count = group.metric(`read_ms${tag}`, 'count')
   if (!count) return null
-  const dropped = group.metric(`dropped_iterations${tag}`, 'count') ?? 0
+  const dropped = group.metric(`dropped_iterations{scenario:r${rate}}`, 'count') ?? 0
   const p95 = group.metric(`read_ms${tag}`, 'p(95)')
   const errors = (group.metric(`unexpected_errors${tag}`, 'rate') ?? 0) * 100
   return [group.app, ...(test.startsWith('catalog') ? [group.variant.toUpperCase()] : []), rate, count, dropped, ms(group.metric(`read_ms${tag}`, 'med')), ms(p95), ms(group.metric(`read_ms${tag}`, 'p(99)')),

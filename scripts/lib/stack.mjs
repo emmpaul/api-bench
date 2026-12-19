@@ -21,8 +21,8 @@ export async function freeGigabytes() {
 /** Lance une app seule dans la configuration voulue et attend qu'elle réponde. Retourne son temps de démarrage. */
 export async function startApp(app, { mode = 'hold', cache = 0, build = false } = {}) {
   if ((await freeGigabytes()) < 8) throw new Error('Moins de 8 Go libres : arrêt.')
-  for (const other of Object.keys(PORTS)) {
-    if (other !== app && existsSync(`${ROOT}apps/${other}/compose.yaml`)) await compose(other, ['stop', '-t', '5', other])
+  for (const running of Object.keys(PORTS)) {
+    if (existsSync(`${ROOT}apps/${running}/compose.yaml`)) await compose(running, ['stop', '-t', '5', running])
   }
   if (build) await compose(app, ['build', app])
   const started = Date.now()
