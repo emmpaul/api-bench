@@ -6,6 +6,8 @@
 - `app` : la seule porte des API, en vues et en procédures (signatures dans `contract/README.md`). Le compte `bench_api` n'a aucun droit ailleurs.
 - `bench` : état initial, vérifications, mesures. Invisible des API.
 
+`SaveCart` verrouille la rangée de la session avant de remplacer les lignes du panier. Sans ce verrou, deux envois simultanés de la même session avec des paniers différents finissent parfois en interblocage (erreur 1205).
+
 | Commande | Effet |
 | --- | --- |
 | `scripts/db-build.sh` | régénère tout, pose la variante A |
