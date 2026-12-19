@@ -35,7 +35,7 @@ const PLAN = [
   { test: 'same-voucher', script: 'same-voucher', writes: true },
   ...['hold', 'lock'].flatMap((mode) => [
     { test: 'same-card', script: 'same-card', mode, writes: true },
-    { test: 'till', script: 'journey', mode, writes: true, till: true, env: { SECONDS: profile.seconds, CARD_POOL: '50' } },
+    { test: 'till', script: 'journey', mode, writes: true, till: true, env: { SECONDS: profile.seconds, RATE: '100', CARD_POOL: '20', BUY_SHARE: '0.18' } },
     { test: 'crash', script: 'crash', mode, writes: true, crash: true },
   ]),
 ].filter(({ test, mode = 'hold' }) => (!args.tests || args.tests.split(',').includes(test)) && (!args.modes || args.modes.split(',').includes(mode)))
@@ -92,7 +92,7 @@ async function execute(app, entry, pass) {
   const startedAt = Date.now()
   const { child, done } = k6(script, { BASE_URL: base(app), ...env }, out)
   const stopUsage = sampleUsage(app, child.pid)
-  const tills = till ? Array.from({ length: 4 }, () => runSql(`EXEC bench.RunTill '${id}', ${env.SECONDS}, 50`, { discard: true })) : []
+  const tills = till ? Array.from({ length: 8 }, () => runSql(`EXEC bench.RunTill '${id}', ${env.SECONDS}, ${env.CARD_POOL}`, { discard: true })) : []
   let crashInfo
   if (crash) {
     const orders = async () => +(await query('SELECT COUNT(*) FROM app.open_order WITH (NOLOCK)'))[0][0]
@@ -110,6 +110,10 @@ async function execute(app, entry, pass) {
   await Promise.all(tills)
   const sql = await finishSql()
   const checks = writes ? await verify() : null
+  if (crash) {
+    const [[slowest]] = await query("SELECT ISNULL(MAX(DATEDIFF(millisecond, created_at, resolved_at)), 0) FROM app.open_order WHERE status <> 'pending'")
+    crashInfo.slowestOrderMs = +slowest
+  }
   const tillStats = till ? (await query(`SELECT DISTINCT COUNT(*) OVER (), PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY elapsed_ms) OVER (), PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY elapsed_ms) OVER (),
       MAX(elapsed_ms) OVER (), SUM(CASE error_number WHEN 1222 THEN 1 ELSE 0 END) OVER (), SUM(CASE error_number WHEN 1205 THEN 1 ELSE 0 END) OVER () FROM bench.till_sample WHERE run = '${id}'`))
     .map(([debits, p50, p95, max, timeouts, deadlocks]) => ({ debits: +debits, p50: +p50, p95: +p95, max: +max, timeouts: +timeouts, deadlocks: +deadlocks }))[0] : undefined

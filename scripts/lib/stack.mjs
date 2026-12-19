@@ -113,7 +113,8 @@ export async function verify({ limitMs = 60_000 } = {}) {
   const charges = await (await fetch(`${PAYMENT_URL}/charges`)).json()
   await runSql('TRUNCATE TABLE bench.charge')
   for (let i = 0; i < charges.length; i += 500) {
-    const json = JSON.stringify(charges.slice(i, i + 500)).replaceAll("'", "''")
+    // Une charge par ligne : sqlcmd coupe les lignes trop longues, au milieu du JSON.
+    const json = `[${charges.slice(i, i + 500).map((charge) => JSON.stringify(charge)).join(',\n')}]`.replaceAll("'", "''")
     await runSql(`INSERT bench.charge SELECT orderNumber, amount, status, chargeId FROM OPENJSON(N'${json}') WITH (orderNumber varchar(20), amount decimal(12,2), status varchar(10), chargeId varchar(64))`)
   }
   const violations = (await query('EXEC bench.CheckInvariants 1')).map(([rule, count, sample]) => ({ rule, count: +count, sample }))
