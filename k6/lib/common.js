@@ -56,9 +56,9 @@ export function openSessions(codes) {
 
 const KEYWORDS = ['moderne', 'Lampe', 'compacte', 'Chaise', 'ronde']
 /** Une lecture au hasard, dans les proportions d'une visite : surtout des listes. */
-export function browse(token, tags = {}) {
+export function browse(token, tags = {}, timeout = '15s') {
   const r = Math.random()
-  const read = (op, path, withToken = true) => call('GET', path, { token: withToken ? token : undefined, op, tags })
+  const read = (op, path, withToken = true) => call('GET', path, { token: withToken ? token : undefined, op, tags, timeout })
   if (r < 0.05) return read('categories', '/categories', false)
   if (r < 0.35) return read('list_name', `/products?page=${1 + random(5)}`)
   if (r < 0.55) return read('list_category', `/products?category=${1 + random(2)}`)

@@ -2,7 +2,7 @@
 import { BASE_URL, call, summary, trendStats } from './lib/common.js'
 
 const seconds = Number(__ENV.SECONDS || 10)
-const steps = (__ENV.RATES || '500,1000,2000,4000,8000').split(',').map(Number)
+const steps = (__ENV.RATES || '1000,4000,8000,16000,24000').split(',').map(Number)
 export const options = {
   summaryTrendStats: trendStats,
   discardResponseBodies: true,

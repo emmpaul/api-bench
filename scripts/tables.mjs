@@ -56,11 +56,12 @@ const stageRows = (test) => groups(test).flatMap((group) => stagesOf(group).map(
   const dropped = group.metric(`dropped_iterations${tag}`, 'count') ?? 0
   const p95 = group.metric(`read_ms${tag}`, 'p(95)')
   const errors = (group.metric(`unexpected_errors${tag}`, 'rate') ?? 0) * 100
-  return [group.app, ...(test === 'catalog' ? [group.variant.toUpperCase()] : []), rate, count, dropped, ms(group.metric(`read_ms${tag}`, 'med')), ms(p95), ms(group.metric(`read_ms${tag}`, 'p(99)')),
+  return [group.app, ...(test.startsWith('catalog') ? [group.variant.toUpperCase()] : []), rate, count, dropped, ms(group.metric(`read_ms${tag}`, 'med')), ms(p95), ms(group.metric(`read_ms${tag}`, 'p(99)')),
     format(errors, 1), p95 < 500 && errors < 1 && dropped / (count + dropped) < 0.05 ? 'tient' : '**rupture**']
 }).filter(Boolean))
 out += table('Catalogue par paliers', ['App', 'Variante', 'req/s visées', 'Reçues', 'Abandonnées', 'p50', 'p95', 'p99', 'Erreurs %', 'Palier'], stageRows('catalog'),
-  'Variante D : les vues de A, plus le cache du framework. La montée s\'arrête au premier palier hors seuil (p95 de 500 ms ou 1 % d\'erreurs).')
+  'Variante D : les vues de A, plus le cache du framework. Une lecture abandonne après 5 s et compte comme une erreur. La montée s\'arrête au premier palier hors seuil (p95 de 500 ms ou 1 % d\'erreurs).')
+out += table('Catalogue par paliers, sans tri par prix', ['App', 'Variante', 'req/s visées', 'Reçues', 'Abandonnées', 'p50', 'p95', 'p99', 'Erreurs %', 'Palier'], stageRows('catalog-noprice'))
 out += table('Framework seul (`/ping`)', ['App', 'req/s visées', 'Reçues', 'Abandonnées', 'p50', 'p95', 'p99', 'Erreurs %', 'Palier'], stageRows('ping'))
 
 const usageHead = ['CPU app %', 'Mo app', 'CPU SQL %', 'CPU k6 %']
@@ -90,12 +91,13 @@ out += table('API tuée pendant des paiements', ['App', 'Mode', 'Ouvertes à l\'
 
 // Question 5 : temps HTTP total contre temps passé dans SQL Server, mesuré par Query Store.
 out += table('Part de SQL Server dans le temps de réponse', ['App', 'Test', 'Variante', 'Requêtes HTTP', 'HTTP moyen', 'SQL moyen par requête', 'Part SQL %'],
-  ['catalog', 'journey'].flatMap((test) => groups(test).map((g) => {
+  ['catalog', 'journey'].flatMap((test) => groups(test).filter(({ variant }) => variant === 'c').map((g) => {
+    const refresh = (run) => run.sql.queries.filter(({ source }) => source.startsWith('app.Refresh')).reduce((sum, { totalMs }) => sum + totalMs, 0)
     const total = (run) => ['read_ms', 'enter_ms', 'checkout_ms', 'booking_ms'].reduce((sum, name) => sum + (run.metrics[name] ? run.metrics[name].avg * run.metrics[name].count : 0), 0)
     const requests = (run) => run.metrics.http_reqs.count
-    const http = g.of((run) => total(run) / requests(run)), inSql = g.of((run) => run.sql.sqlTotalMs / requests(run))
+    const http = g.of((run) => total(run) / requests(run)), inSql = g.of((run) => (run.sql.sqlTotalMs - refresh(run)) / requests(run))
     return [g.app, test, g.variant.toUpperCase(), format(g.of(requests)), ms(http), format(inSql, 1), format((inSql / http) * 100)]
-  })), 'Le reste contient le framework, le pilote, le réseau et l\'attente d\'une connexion ; dans « parcours », aussi les 300 ms du paiement.')
+  })), 'Variante C seulement, sans sa tâche de rafraîchissement. Sur A, B et D, des requêtes continuent dans SQL Server après l\'abandon du client : le rapport n\'y a pas de sens. Le reste contient le framework, le pilote, le réseau et l\'attente d\'une connexion ; dans « parcours », aussi les 300 ms du paiement.')
 
 const failed = runs.filter((run) => run.failed)
 out += table('Tests qui n\'ont pas abouti', ['App', 'Test', 'Mode', 'Passage', 'Raison'], failed.map((run) => [run.app, run.test, run.mode, run.pass, run.failed.replace(/\s+/g, ' ').slice(0, 160)]))

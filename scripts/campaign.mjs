@@ -30,6 +30,9 @@ const PLAN = [
   { test: 'smoke', script: 'smoke', writes: true },
   { test: 'ping', script: 'ping', env: { SECONDS: profile.pingStep } },
   ...(args.variants?.split(',') ?? ['a', 'b', 'c', 'd']).map((variant) => ({ test: 'catalog', script: 'catalog', variant, env: { SECONDS: profile.step } })),
+  // Sans le tri par prix : ce que A et B tiennent quand la fonction de prix ne s'exécute que sur la page affichée.
+  ...['a', 'b'].filter((variant) => !args.variants || args.variants.split(',').includes(variant))
+    .map((variant) => ({ test: 'catalog-noprice', script: 'catalog', variant, env: { SECONDS: profile.step, PRICE_SORT: 'off' } })),
   { test: 'journey', script: 'journey', writes: true, env: { SECONDS: profile.seconds } },
   { test: 'guessing', script: 'journey', writes: true, env: { SECONDS: profile.seconds, GUESS: '1' } },
   { test: 'same-voucher', script: 'same-voucher', writes: true },
