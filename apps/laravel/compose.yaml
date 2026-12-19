@@ -1,0 +1,11 @@
+services:
+  laravel:
+    extends:
+      file: docker/app-base.yaml
+      service: app-base
+    build: ./apps/laravel
+    environment:
+      PORT: "5007"
+      APP_KEY: base64:Y2xlLWxvY2FsZS1maXhlLXNhbnMtdXNhZ2UtcmVlbCE=
+    ports:
+      - "127.0.0.1:5017:5007"
