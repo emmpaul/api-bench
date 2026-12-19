@@ -1,0 +1,32 @@
+{
+  "seen": {
+    "priceMs": 46806,
+    "codeMs": 46806
+  },
+  "refresh": [
+    {
+      "source": "codes",
+      "runs": 2,
+      "avgMs": 16,
+      "maxMs": 23,
+      "avgCpuMs": 7,
+      "maxChanged": 1
+    },
+    {
+      "source": "codes_full",
+      "runs": 2,
+      "avgMs": 7250,
+      "maxMs": 7433,
+      "avgCpuMs": 15936,
+      "maxChanged": 6500000
+    },
+    {
+      "source": "product",
+      "runs": 4,
+      "avgMs": 5357,
+      "maxMs": 5752,
+      "avgCpuMs": 5503,
+      "maxChanged": 50424
+    }
+  ]
+}

@@ -38,6 +38,10 @@ services:
 
   payment:
     build: ./payment
+    environment:
+      LATENCY_MS: ${PAYMENT_LATENCY_MS:-300}
+      DECLINE_RATE: ${PAYMENT_DECLINE_RATE:-0.02}
+      TIMEOUT_RATE: ${PAYMENT_TIMEOUT_RATE:-0.01}
     cpuset: "10-11"
     mem_limit: 256m
     ports:
