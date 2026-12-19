@@ -13,7 +13,16 @@
 
 Sept frameworks web, un même serveur SQL Server et une base par projet. Le but est d'implémenter la même API dans chacun, puis de comparer leurs performances sous charge.
 
-Pour l'instant, chaque projet est une installation neuve connectée à SQL Server. L'API commune et les scénarios de charge restent à écrire.
+Le cas simulé, entièrement fictif : un portail de cartes-cadeaux posé sur une vieille base partagée, qu'une caisse externe modifie en parallèle. La question n'est pas « quel framework gagne », mais « les choix de base de données tiennent-ils la charge, et que coûte chaque framework ? ».
+
+| Dossier | Contenu |
+| --- | --- |
+| `contract/` | contrat HTTP, porte SQL, cas de calcul, suite de conformité |
+| `database/` | base commune `bench_core` : 6 millions de ventes, vues, procédures, variantes, vérifications |
+| `payment/` | service de paiement simulé |
+| `k6/`, `scripts/` | scénarios de charge, campagne, tableaux |
+| `results/` | mesures ; le brut de k6 est ignoré par Git |
+| `apps/` | une implémentation par framework, avec ses notes dans `NOTES.md` |
 
 ## Projets
 
@@ -69,8 +78,36 @@ pnpm --filter nestjs start:dev
 (cd apps/laravel && composer install && cp .env.example .env && php artisan key:generate && php artisan migrate && php artisan serve --port=5007)
 ```
 
+## Campagne de charge
+
+Il faut [k6](https://k6.io) sur l'hôte et environ 12 Go de disque libres.
+
+```sh
+docker compose up -d --build mssql mssql-init payment
+scripts/db-build.sh                                # génère bench_core, environ 2 minutes
+node --test database/tests/                        # droits, procédure legacy, règles
+
+node scripts/conformance.mjs aspnetcore --build    # hold, lock, cache, puis autre système derrière les vues
+node scripts/campaign.mjs                          # version courte, toutes les apps présentes
+node scripts/campaign.mjs --profile long           # trois passages, ordre alterné
+node scripts/tables.mjs                            # results/TABLES.md
+```
+
+`--apps`, `--tests`, `--variants` et `--modes` réduisent la campagne. La campagne lance une seule app à la fois.
+
+Chaque app tourne dans un conteneur limité à deux processeurs, 1 Go et 20 connexions SQL au total (`docker/app-base.yaml`). L'hôte la voit sur les ports 5011 à 5017 ; 5001 à 5007 restent aux serveurs de développement. SQL Server a six processeurs réservés et 4 Go de mémoire.
+
+| Variante | Source des vues |
+| --- | --- |
+| A | les vieilles tables, sans index ajouté |
+| B | les mêmes vues, avec des index ordinaires |
+| C | des tables de lecture, remplies chaque minute par une tâche de SQL Server Agent |
+| D | A, plus le cache du framework |
+
+Après chaque test d'écriture, `bench.CheckInvariants` vérifie les soldes, les réservations et les encaissements. Une violation fait échouer l'app, quelle que soit sa vitesse.
+
 ## Base de données
 
-SQL Server écoute sur `127.0.0.1:1433`, utilisateur `sa`, mot de passe `ApiBench_Local1`. Ces identifiants et les clés versionnées dans les configurations servent au développement local seulement.
+SQL Server écoute sur `127.0.0.1:1433`, utilisateur `sa`, mot de passe `ApiBench_Local1`. Les API utilisent le compte restreint `bench_api`, qui ne voit que le schéma `app` de `bench_core` ; les bases `bench_<app>` ne servent qu'aux besoins internes des frameworks. Ces identifiants et les clés versionnées dans les configurations servent au développement local seulement.
 
-Sur Apple Silicon, l'image SQL Server est émulée (amd64). Les temps mesurés sur un Mac incluent ce surcoût : pour des résultats publiables, lancer la base sur une machine amd64.
+Sur Apple Silicon, l'image SQL Server est émulée (amd64). De plus, k6, l'app et SQL Server partagent la même machine. Les résultats comparent donc les options entre elles ; ils ne prédisent pas la production.

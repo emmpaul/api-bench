@@ -1,0 +1,110 @@
+{
+  "note": "Montants calculés à la main, en décimal exact. Chaque taxe = sous-total × taux, arrondie une seule fois au cent, la demie s'éloignant de zéro. Les prix sont ceux des produits réservés de la base.",
+  "rates": { "T1": "0.06000", "T2": "0.08875" },
+  "cases": [
+    {
+      "name": "demie exacte sur T2 : 12.00 × 0.08875 = 1.065",
+      "catches": "arrondi bancaire (1.06), flottant binaire (1.06), troncature",
+      "lines": [{ "productId": 1, "quantity": 1, "unitPrice": "12.00", "lineTotal": "12.00" }],
+      "subtotal": "12.00", "tax1": "0.72", "tax2": "1.07", "total": "13.79"
+    },
+    {
+      "name": "demie exacte sur T2 par la quantité : 28.00 × 0.08875 = 2.485",
+      "catches": "arrondi bancaire (2.48), arrondi par unité (7 × 0.36 = 2.52)",
+      "lines": [{ "productId": 2, "quantity": 7, "unitPrice": "4.00", "lineTotal": "28.00" }],
+      "subtotal": "28.00", "tax1": "1.68", "tax2": "2.49", "total": "32.17"
+    },
+    {
+      "name": "demie exacte sur T1, quatre lignes : 57.75 × 0.06 = 3.465",
+      "catches": "arrondi bancaire (3.46), arrondi par ligne (3.46), taxes additionnées avant l'arrondi (8.59)",
+      "lines": [
+        { "productId": 3, "quantity": 2, "unitPrice": "0.01", "lineTotal": "0.02" },
+        { "productId": 5, "quantity": 1, "unitPrice": "0.40", "lineTotal": "0.40" },
+        { "productId": 9, "quantity": 1, "unitPrice": "0.08", "lineTotal": "0.08" },
+        { "productId": 10, "quantity": 1, "unitPrice": "57.25", "lineTotal": "57.25" }
+      ],
+      "subtotal": "57.75", "tax1": "3.47", "tax2": "5.13", "total": "66.35"
+    },
+    {
+      "name": "demie exacte sur T2, deux lignes : 76.00 × 0.08875 = 6.745",
+      "catches": "arrondi bancaire (6.74), flottant multiplié par 100 (674.4999…)",
+      "lines": [
+        { "productId": 1, "quantity": 3, "unitPrice": "12.00", "lineTotal": "36.00" },
+        { "productId": 7, "quantity": 2, "unitPrice": "20.00", "lineTotal": "40.00" }
+      ],
+      "subtotal": "76.00", "tax1": "4.56", "tax2": "6.75", "total": "87.31"
+    },
+    {
+      "name": "demie exacte sur T2, cent impair : 20.00 × 0.08875 = 1.775",
+      "catches": "flottant binaire (1.77), troncature",
+      "lines": [{ "productId": 7, "quantity": 1, "unitPrice": "20.00", "lineTotal": "20.00" }],
+      "subtotal": "20.00", "tax1": "1.20", "tax2": "1.78", "total": "22.98"
+    },
+    {
+      "name": "arrondi par ligne : 4.40 × 0.06 = 0.264 et 4.40 × 0.08875 = 0.3905",
+      "catches": "arrondi par ligne (T2 : 0.36 + 0.04 = 0.40)",
+      "lines": [
+        { "productId": 2, "quantity": 1, "unitPrice": "4.00", "lineTotal": "4.00" },
+        { "productId": 5, "quantity": 1, "unitPrice": "0.40", "lineTotal": "0.40" }
+      ],
+      "subtotal": "4.40", "tax1": "0.26", "tax2": "0.39", "total": "5.05"
+    },
+    {
+      "name": "arrondi par unité : 99.99 × 0.08875 = 8.8741125",
+      "catches": "arrondi par unité (3 × 2.96 = 8.88), troncature (5.99)",
+      "lines": [{ "productId": 8, "quantity": 3, "unitPrice": "33.33", "lineTotal": "99.99" }],
+      "subtotal": "99.99", "tax1": "6.00", "tax2": "8.87", "total": "114.86"
+    },
+    {
+      "name": "taxes sous le demi-cent : 0.01",
+      "catches": "arrondi vers le haut",
+      "lines": [{ "productId": 3, "quantity": 1, "unitPrice": "0.01", "lineTotal": "0.01" }],
+      "subtotal": "0.01", "tax1": "0.00", "tax2": "0.00", "total": "0.01"
+    },
+    {
+      "name": "une seule taxe passe le demi-cent : 0.07",
+      "catches": "taxe d'une unité (0.00) multipliée par la quantité",
+      "lines": [{ "productId": 3, "quantity": 7, "unitPrice": "0.01", "lineTotal": "0.07" }],
+      "subtotal": "0.07", "tax1": "0.00", "tax2": "0.01", "total": "0.08"
+    },
+    {
+      "name": "demie exacte sur un très petit montant : 0.25 × 0.06 = 0.015",
+      "catches": "flottant binaire (0.01), troncature",
+      "lines": [{ "productId": 3, "quantity": 25, "unitPrice": "0.01", "lineTotal": "0.25" }],
+      "subtotal": "0.25", "tax1": "0.02", "tax2": "0.02", "total": "0.29"
+    },
+    {
+      "name": "petits montants sur trois lignes : 1.57",
+      "catches": "arrondi par unité",
+      "lines": [
+        { "productId": 3, "quantity": 5, "unitPrice": "0.01", "lineTotal": "0.05" },
+        { "productId": 5, "quantity": 3, "unitPrice": "0.40", "lineTotal": "1.20" },
+        { "productId": 9, "quantity": 4, "unitPrice": "0.08", "lineTotal": "0.32" }
+      ],
+      "subtotal": "1.57", "tax1": "0.09", "tax2": "0.14", "total": "1.80"
+    },
+    {
+      "name": "gros montant, quantité maximale : 1234.56 × 99",
+      "catches": "séparateur de milliers, arrondi par unité",
+      "lines": [{ "productId": 6, "quantity": 99, "unitPrice": "1234.56", "lineTotal": "122221.44" }],
+      "subtotal": "122221.44", "tax1": "7333.29", "tax2": "10847.15", "total": "140401.88"
+    },
+    {
+      "name": "dix lignes : 1461.62",
+      "catches": "arrondi par ligne, tri des lignes fait sur du texte (1, 10, 2…)",
+      "lines": [
+        { "productId": 1, "quantity": 1, "unitPrice": "12.00", "lineTotal": "12.00" },
+        { "productId": 2, "quantity": 1, "unitPrice": "4.00", "lineTotal": "4.00" },
+        { "productId": 3, "quantity": 1, "unitPrice": "0.01", "lineTotal": "0.01" },
+        { "productId": 4, "quantity": 1, "unitPrice": "99.99", "lineTotal": "99.99" },
+        { "productId": 5, "quantity": 1, "unitPrice": "0.40", "lineTotal": "0.40" },
+        { "productId": 6, "quantity": 1, "unitPrice": "1234.56", "lineTotal": "1234.56" },
+        { "productId": 7, "quantity": 1, "unitPrice": "20.00", "lineTotal": "20.00" },
+        { "productId": 8, "quantity": 1, "unitPrice": "33.33", "lineTotal": "33.33" },
+        { "productId": 9, "quantity": 1, "unitPrice": "0.08", "lineTotal": "0.08" },
+        { "productId": 10, "quantity": 1, "unitPrice": "57.25", "lineTotal": "57.25" }
+      ],
+      "subtotal": "1461.62", "tax1": "87.70", "tax2": "129.72", "total": "1679.04"
+    }
+  ]
+}

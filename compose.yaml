@@ -6,10 +6,16 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-ApiBench_Local1}
+      # L'agent exécute le rafraîchissement planifié de la variante C.
+      MSSQL_AGENT_ENABLED: "true"
+    # Processeurs réservés : SQL Server voit six cœurs et n'empiète pas sur l'app ni sur k6.
+    cpuset: "0-5"
+    mem_limit: 6g
     ports:
       - "127.0.0.1:${MSSQL_PORT:-1433}:1433"
     volumes:
       - mssql-data:/var/opt/mssql
+      - ./database:/database:ro
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
       interval: 5s
@@ -29,6 +35,17 @@ services:
       - ./docker/mssql/init.sql:/init.sql:ro
     entrypoint: ["/bin/bash", "-c", "/opt/mssql-tools18/bin/sqlcmd -C -S mssql -U sa -P \"$$MSSQL_SA_PASSWORD\" -b -i /init.sql"]
     restart: "no"
+
+  payment:
+    build: ./payment
+    environment:
+      LATENCY_MS: ${PAYMENT_LATENCY_MS:-300}
+      DECLINE_RATE: ${PAYMENT_DECLINE_RATE:-0.02}
+      TIMEOUT_RATE: ${PAYMENT_TIMEOUT_RATE:-0.01}
+    cpuset: "10-11"
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:5100:5100"
 
 volumes:
   mssql-data:

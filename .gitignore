@@ -31,3 +31,8 @@ apps/rails/storage/*
 
 # Adonis (bin/ contient les points d'entrée)
 !apps/adonisjs/bin/
+
+# Mesures brutes et données générées
+results/raw/
+contract/conformance/fixtures.json
+k6/data/

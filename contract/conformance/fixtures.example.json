@@ -1,0 +1,28 @@
+{
+  "cards": [
+    { "code": "CARD-0001", "balance": "120.00", "catalogId": 1 },
+    { "code": "CARD-0002", "balance": "7.35", "catalogId": 2 }
+  ],
+  "fiftyCards": ["FIFTY-0001", "FIFTY-0002"],
+  "emptyCards": ["EMPTY-0001", "EMPTY-0002"],
+  "inactiveCode": "INACTIVE-0001",
+  "expiredCode": "EXPIRED-0001",
+  "duplicateCardCode": "DUPCARD-0001",
+  "duplicateVoucherCode": "DUPVOUCHER-0001",
+  "datedCard": { "code": "DATED-0001", "validDate": "2030-06-15", "invalidDate": "2031-06-15" },
+  "vouchers": ["VOUCHER-0001", "VOUCHER-0002"],
+  "catalogVoucher": { "code": "VOUCHER-CATALOG-0001", "catalogId": 1 },
+  "usedVoucherCode": "VOUCHER-USED-0001",
+  "noCodeVoucherCode": "VOUCHER-NOCODE-0001",
+  "bookingDate": "2030-06-15",
+  "bookingInvalidDate": "2099-06-15",
+  "expiredToken": "jeton-expire",
+  "staleCartToken": "jeton-panier-perime",
+  "categories": {
+    "fr": [{ "id": 1, "name": "Première catégorie" }, { "id": 2, "name": "Deuxième catégorie" }],
+    "en": [{ "id": 1, "name": "First category" }, { "id": 2, "name": "Second category" }]
+  },
+  "catalogTotals": { "1": 1500, "2": 1480 },
+  "visibleProductIds": { "1": [1001, 1002], "2": [1002, 1003] },
+  "hiddenProductIds": { "1": [1003], "2": [1001] }
+}
