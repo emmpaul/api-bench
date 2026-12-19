@@ -38,6 +38,15 @@ test('le jeton est vérifié avant les paramètres et le corps', async () => {
   expectError(await api('PUT', '/cart', { token, rawBody: '{"lines":' }), 401, 'invalid_session');
 });
 
+test('un bon jeton suivi de caractères en trop est inconnu', async () => {
+  // Un paramètre SQL trop court tronque sans erreur, et le jeton redevient bon.
+  const token = await openSession(fixtures.cards[0].code);
+  expectStatus(await api('GET', '/products/1', { token }), 200);
+  for (const suffix of ['x', 'x'.repeat(300)]) {
+    expectError(await api('GET', '/products/1', { token: token + suffix }), 401, 'invalid_session');
+  }
+});
+
 test('un JSON mal formé donne 400', async () => {
   const headers = { 'X-Client-Key': 'conformite-json' };
   expectError(await api('POST', '/sessions', { headers, rawBody: '{"code":' }), 400, 'invalid_request');

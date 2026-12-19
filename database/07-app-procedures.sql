@@ -1,4 +1,6 @@
 -- Procédures de la porte. Un refus métier est une valeur de « outcome », jamais une erreur SQL.
+-- Jeton et numéro de commande sont déclarés plus longs que leur vraie taille : SQL Server coupe sans erreur
+-- une valeur trop longue, et un jeton valide suivi de caractères en trop serait accepté.
 USE bench_core;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -62,7 +64,7 @@ BEGIN
            @balance AS balance, @expires_at AS expires_at;
 END
 GO
-CREATE OR ALTER PROCEDURE app.GetBalance @token varchar(64)
+CREATE OR ALTER PROCEDURE app.GetBalance @token varchar(200)
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -76,7 +78,7 @@ BEGIN
            @catalog_id AS catalog_id, @balance AS balance;
 END
 GO
-CREATE OR ALTER PROCEDURE app.SaveCart @token varchar(64), @lines nvarchar(max)
+CREATE OR ALTER PROCEDURE app.SaveCart @token varchar(200), @lines nvarchar(max)
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -100,7 +102,7 @@ GO
 -- Cœur commun à HoldOrder et LockOrder. Doit être appelé dans une transaction.
 -- @debit = 1 retire le solde tout de suite (hold) ; 0 garde seulement la ligne verrouillée (lock).
 CREATE OR ALTER PROCEDURE app.PlaceOrder
-    @token varchar(64), @attempt_key varchar(64), @mode varchar(4), @outcome varchar(20) OUTPUT,
+    @token varchar(200), @attempt_key varchar(64), @mode varchar(4), @outcome varchar(20) OUTPUT,
     @order_number varchar(20) OUTPUT, @status varchar(10) OUTPUT, @credit_amount decimal(12,2) OUTPUT
 AS
 BEGIN
@@ -158,7 +160,7 @@ BEGIN
 END
 GO
 -- Écrit la commande confirmée dans les tables de l'ancien système et vide le panier.
-CREATE OR ALTER PROCEDURE app.WriteLegacyOrder @order_number varchar(20)
+CREATE OR ALTER PROCEDURE app.WriteLegacyOrder @order_number varchar(64)
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -172,7 +174,7 @@ BEGIN
     DELETE c FROM app.cart_line c JOIN app.open_order o ON o.session_id = c.session_id WHERE o.order_number = @order_number;
 END
 GO
-CREATE OR ALTER PROCEDURE app.HoldOrder @token varchar(64), @attempt_key varchar(64)
+CREATE OR ALTER PROCEDURE app.HoldOrder @token varchar(200), @attempt_key varchar(64)
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -184,7 +186,7 @@ BEGIN
 END
 GO
 CREATE OR ALTER PROCEDURE app.ConfirmOrder
-    @order_number varchar(20), @charge_id varchar(64) = NULL, @charged_amount decimal(12,2) = 0
+    @order_number varchar(64), @charge_id varchar(64) = NULL, @charged_amount decimal(12,2) = 0
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -204,7 +206,7 @@ BEGIN
     SELECT @outcome AS outcome;
 END
 GO
-CREATE OR ALTER PROCEDURE app.ReleaseOrder @order_number varchar(20)
+CREATE OR ALTER PROCEDURE app.ReleaseOrder @order_number varchar(64)
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -240,7 +242,7 @@ BEGIN
       AND (o.claimed_until IS NULL OR o.claimed_until < @now);
 END
 GO
-CREATE OR ALTER PROCEDURE app.LockOrder @token varchar(64), @attempt_key varchar(64)
+CREATE OR ALTER PROCEDURE app.LockOrder @token varchar(200), @attempt_key varchar(64)
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -252,7 +254,7 @@ BEGIN
 END
 GO
 CREATE OR ALTER PROCEDURE app.FinishLockedOrder
-    @order_number varchar(20), @approved bit, @charge_id varchar(64) = NULL, @charged_amount decimal(12,2) = 0
+    @order_number varchar(64), @approved bit, @charge_id varchar(64) = NULL, @charged_amount decimal(12,2) = 0
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -276,7 +278,7 @@ BEGIN
     SELECT CASE @approved WHEN 1 THEN 'confirmed' ELSE 'declined' END AS outcome;
 END
 GO
-CREATE OR ALTER PROCEDURE app.GetReceipt @token varchar(64), @order_number varchar(20)
+CREATE OR ALTER PROCEDURE app.GetReceipt @token varchar(200), @order_number varchar(64)
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
@@ -293,7 +295,7 @@ BEGIN
     ORDER BY l.product_id;
 END
 GO
-CREATE OR ALTER PROCEDURE app.BookVoucher @token varchar(64), @on_date date = NULL
+CREATE OR ALTER PROCEDURE app.BookVoucher @token varchar(200), @on_date date = NULL
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;

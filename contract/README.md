@@ -46,7 +46,7 @@ Paramètres : `lang` (`fr` par défaut), `category`, `region` (entiers positifs)
 
 Réponse : `{"items": [{"id", "name", "categoryId", "regionId", "supplier", "price"}], "page", "pageSize", "total"}`. À égalité, trier par `id` croissant. `minPrice` plus grand que `maxPrice`, ou une page après la fin : liste vide et `total` exact. Les caractères `%`, `_` et `[` de `q` sont littéraux.
 
-Les produits visibles dépendent du lot de la carte : filtrer la vue par le `catalog_id` de la session.
+Les produits visibles dépendent du lot de la carte : filtrer la vue par le `catalog_id` de la session. Une session de bon a aussi un catalogue et lit les produits de la même façon.
 
 ### `GET /products/{id}`
 
@@ -104,16 +104,16 @@ Chaque procédure retourne **un seul jeu de résultats**. Un refus métier est u
 | Procédure | Colonnes retournées | `outcome` |
 | --- | --- | --- |
 | `app.EnterCode @code varchar(40), @client_key varchar(64), @on_date date = NULL` | `outcome, token, kind, balance, expires_at` | `ok`, `refused`, `limited` |
-| `app.GetBalance @token varchar(64)` | `outcome, session_id, kind, catalog_id, balance` | `ok`, `unknown_session` |
-| `app.SaveCart @token varchar(64), @lines nvarchar(max)` | `outcome` | `ok`, `unknown_session`, `wrong_kind`, `product_unavailable` |
-| `app.HoldOrder @token varchar(64), @attempt_key varchar(64)` | `outcome, order_number, status, credit_amount` | `held`, `replay`, `unknown_session`, `wrong_kind`, `cart_empty`, `product_unavailable` |
-| `app.ConfirmOrder @order_number varchar(20), @charge_id varchar(64) = NULL, @charged_amount decimal(12,2) = 0` | `outcome` | `confirmed` (aussi au rejeu), `amount_mismatch`, `not_pending`, `unknown_order` |
-| `app.ReleaseOrder @order_number varchar(20)` | `outcome` | `released` (aussi au rejeu), `not_pending`, `unknown_order` |
+| `app.GetBalance @token varchar(200)` | `outcome, session_id, kind, catalog_id, balance` | `ok`, `unknown_session` |
+| `app.SaveCart @token varchar(200), @lines nvarchar(max)` | `outcome` | `ok`, `unknown_session`, `wrong_kind`, `product_unavailable` |
+| `app.HoldOrder @token varchar(200), @attempt_key varchar(64)` | `outcome, order_number, status, credit_amount` | `held`, `replay`, `unknown_session`, `wrong_kind`, `cart_empty`, `product_unavailable` |
+| `app.ConfirmOrder @order_number varchar(64), @charge_id varchar(64) = NULL, @charged_amount decimal(12,2) = 0` | `outcome` | `confirmed` (aussi au rejeu), `amount_mismatch`, `not_pending`, `unknown_order` |
+| `app.ReleaseOrder @order_number varchar(64)` | `outcome` | `released` (aussi au rejeu), `not_pending`, `unknown_order` |
 | `app.ListOpenOrders @min_age_seconds int = 15, @max_rows int = 50` | `order_number, credit_amount` | aucun ; réserve les lignes à l'appelant pour 15 s |
-| `app.LockOrder @token varchar(64), @attempt_key varchar(64)` | comme `HoldOrder` | `locked` au lieu de `held` |
-| `app.FinishLockedOrder @order_number varchar(20), @approved bit, @charge_id varchar(64) = NULL, @charged_amount decimal(12,2) = 0` | `outcome` | `confirmed`, `declined`, `amount_mismatch`, `unknown_order` |
-| `app.GetReceipt @token varchar(64), @order_number varchar(20)` | une rangée par ligne : `outcome, order_number, status, subtotal, tax1_code, tax1_rate, tax1_amount, tax2_code, tax2_rate, tax2_amount, total, gift_amount, credit_amount, product_id, quantity, unit_price, line_total`, triées par `product_id` | `ok`, `unknown_session`, `unknown_order` |
-| `app.BookVoucher @token varchar(64), @on_date date = NULL` | `outcome, booking_number, supplier_code, on_date` | `booked`, `replay`, `already_booked`, `no_code`, `wrong_kind`, `refused`, `unknown_session` |
+| `app.LockOrder @token varchar(200), @attempt_key varchar(64)` | comme `HoldOrder` | `locked` au lieu de `held` |
+| `app.FinishLockedOrder @order_number varchar(64), @approved bit, @charge_id varchar(64) = NULL, @charged_amount decimal(12,2) = 0` | `outcome` | `confirmed`, `declined`, `amount_mismatch`, `unknown_order` |
+| `app.GetReceipt @token varchar(200), @order_number varchar(64)` | une rangée par ligne : `outcome, order_number, status, subtotal, tax1_code, tax1_rate, tax1_amount, tax2_code, tax2_rate, tax2_amount, total, gift_amount, credit_amount, product_id, quantity, unit_price, line_total`, triées par `product_id` | `ok`, `unknown_session`, `unknown_order` |
+| `app.BookVoucher @token varchar(200), @on_date date = NULL` | `outcome, booking_number, supplier_code, on_date` | `booked`, `replay`, `already_booked`, `no_code`, `wrong_kind`, `refused`, `unknown_session` |
 
 `@lines` est un tableau JSON `[{"productId": 1, "quantity": 2}]`. `refused` de `BookVoucher` donne `409 voucher_already_booked`.
 

@@ -118,6 +118,7 @@ test("commande inconnue ou d'une autre session de la même carte : 404", async (
   const { number } = expectStatus(await checkout(owner), 201);
   expectStatus(await api('GET', `/orders/${number}`, { token: owner }), 200);
   expectError(await api('GET', `/orders/${number}`, { token: other }), 404, 'order_not_found');
+  expectError(await api('GET', `/orders/${number}x`, { token: owner }), 404, 'order_not_found');
   expectError(await api('GET', '/orders/INCONNU', { token: owner }), 404, 'order_not_found');
   expectError(await api('GET', `/orders/${'9'.repeat(64)}`, { token: owner }), 404, 'order_not_found');
 });

@@ -80,6 +80,13 @@ test('hold : le solde baisse, revient si la commande est rendue, et la tentative
   assert.equal(await balanceOf(id), '50.00')
   assert.deepEqual(await query(`EXEC app.ConfirmOrder '${number}', 'ch', 18.93`, asApi), [['not_pending']])
 })
+test('un jeton valide suivi de caractères en trop est inconnu', async () => {
+  const [code] = await card('50.00')
+  const { token } = await enter(code)
+  assert.equal((await query(`EXEC app.GetBalance '${token}'`, asApi))[0][0], 'ok')
+  assert.equal((await query(`EXEC app.GetBalance '${token}x'`, asApi))[0][0], 'unknown_session')
+  assert.equal((await query(`EXEC app.GetReceipt '${token}x', 'W1'`, asApi))[0][0], 'unknown_session')
+})
 test('lock : refuse de travailler sans transaction', () =>
   assert.rejects(runSql("EXEC app.LockOrder 'x', 'attempt-1'", asApi), /LockOrder exige une transaction/))
 test('lock : débite et confirme dans la transaction de l\'appelant', async () => {
