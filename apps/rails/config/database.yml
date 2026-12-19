@@ -1,0 +1,20 @@
+default: &default
+  adapter: sqlserver
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 1433) %>
+  username: <%= ENV.fetch("DB_USER", "sa") %>
+  password: <%= ENV.fetch("DB_PASSWORD", "ApiBench_Local1") %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("DB_DATABASE", "bench_rails") %>
+
+# Effacée et recréée par les tests : ne jamais pointer vers la base de développement.
+test:
+  <<: *default
+  database: bench_rails_test
+
+production:
+  <<: *default
+  database: <%= ENV.fetch("DB_DATABASE", "bench_rails") %>
