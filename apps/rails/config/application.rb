@@ -1,32 +1,36 @@
 require_relative "boot"
 
-require "rails/all"
+require "rails"
+require "active_model/railtie"
+require "active_record/railtie"
+require "action_controller/railtie"
+require "action_view/railtie"
+require "rails/test_unit/railtie"
 
-# Require the gems listed in Gemfile, including any gems
-# you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
 module RailsApi
   class Application < Rails::Application
-    # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
-
-    # Please, add to the `ignore` list any other `lib` subdirectories that do
-    # not contain `.rb` files, or that should not be reloaded or eager loaded.
-    # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks])
-
-    # Configuration for the application, engines, and railties goes here.
-    #
-    # These settings can be overridden in specific environments using the files
-    # in config/environments, which are processed later.
-    #
-    # config.time_zone = "Central Time (US & Canada)"
-    # config.eager_load_paths << Rails.root.join("extras")
-
-    # Only loads a smaller set of middleware suitable for API only apps.
-    # Middleware like session, flash, cookies can be added back manually.
-    # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    config.x.checkout_mode = ENV.fetch("CHECKOUT_MODE", "hold").inquiry
+    config.x.payment_url = URI.parse(ENV.fetch("PAYMENT_URL", "http://127.0.0.1:5100"))
+    config.x.catalog_cache_seconds = Integer(ENV.fetch("CATALOG_CACHE_SECONDS", "0"), 10)
+    unless %w[ hold lock ].include?(config.x.checkout_mode)
+      raise ArgumentError, "CHECKOUT_MODE inconnu : #{config.x.checkout_mode}"
+    end
+
+    config.cache_store =
+      if config.x.catalog_cache_seconds.positive?
+        [ :memory_store, { expires_in: config.x.catalog_cache_seconds.seconds } ]
+      else
+        :null_store
+      end
+
+    config.active_record.permanent_connection_checkout = :disallowed
+    config.active_record.maintain_test_schema = false
+
+    config.exceptions_app = ->(env) { ErrorPages.call(env) }
   end
 end

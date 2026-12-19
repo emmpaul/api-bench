@@ -1,0 +1,11 @@
+.env*
+.dockerignore
+Dockerfile
+compose.yaml
+*.md
+log/*
+tmp/*
+!log/.keep
+!tmp/.keep
+test/
+bin/

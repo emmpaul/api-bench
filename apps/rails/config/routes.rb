@@ -1,10 +1,14 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  whole_segment = %r{[^/]+}
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "up" => "rails/health#show", as: :rails_health_check
-
-  # Defines the root path route ("/")
-  # root "posts#index"
+  scope format: false do
+    get "ping", to: "pings#show"
+    resources :sessions, only: :create
+    resources :categories, only: :index
+    resources :products, only: %i[ index show ], constraints: { id: whole_segment }
+    put "cart", to: "carts#update"
+    post "checkout", to: "checkouts#create"
+    resources :orders, only: :show, param: :number, constraints: { number: whole_segment }
+    resources :bookings, only: :create
+  end
 end
