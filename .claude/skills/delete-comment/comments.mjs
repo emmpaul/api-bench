@@ -1,6 +1,6 @@
 // node comments.mjs <dossier ou fichier>... : une rangée par bloc de commentaires, puis les totaux.
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { extname } from 'node:path'
 
 const SLASH = { line: ['//'], block: ['/*', '*/'], strings: ['"', "'"] }
@@ -75,7 +75,7 @@ function group(items) {
 const targets = process.argv.slice(2)
 if (targets.length === 0) { console.error('usage : node comments.mjs <dossier ou fichier>...'); process.exit(2) }
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', ...targets], { encoding: 'utf8', maxBuffer: 1e8 })
-  .split('\n').filter((file) => SYNTAX[extname(file)] && !SKIP.test(file))
+  .split('\n').filter((file) => SYNTAX[extname(file)] && !SKIP.test(file) && existsSync(file))
 const totals = { files: files.length, commentLines: 0, codeLines: 0, blocks: 0, directives: 0 }
 for (const file of files) {
   const source = readFileSync(file, 'utf8')
