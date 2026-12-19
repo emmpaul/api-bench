@@ -142,4 +142,6 @@ Dans **une seule transaction** ouverte par l'app : `LockOrder`, `POST /charges`,
 
 ## Variables d'environnement des apps
 
+Dans son conteneur, chaque app écoute sur son port habituel (5001 à 5007) ; l'hôte le voit dix plus haut (5011 à 5017). Un serveur de développement resté ouvert ne peut donc pas être mesuré à la place du conteneur.
+
 `PORT`, `CORE_DB_HOST`, `CORE_DB_PORT`, `CORE_DB_USER`, `CORE_DB_PASSWORD`, `CORE_DB_DATABASE` (`bench_core`), `CORE_DB_POOL` (total de connexions pour toute l'app), `PAYMENT_URL`, `CHECKOUT_MODE` (`hold` ou `lock`), `CATALOG_CACHE_SECONDS` (0 : aucun cache ; sinon durée du cache du framework sur `/categories`, `/products` et `/products/{id}`).

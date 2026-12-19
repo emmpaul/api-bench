@@ -4,7 +4,7 @@ import { SharedArray } from 'k6/data'
 import { Counter, Rate, Trend } from 'k6/metrics'
 import { sleep } from 'k6'
 
-export const BASE_URL = __ENV.BASE_URL || 'http://localhost:5001'
+export const BASE_URL = __ENV.BASE_URL || 'http://localhost:5011'
 export const CARD_POOL = Number(__ENV.CARD_POOL || 20000)
 
 const load = (name) => JSON.parse(open('../data/pool.json'))[name]

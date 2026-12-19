@@ -6,7 +6,8 @@ import { query, runSql } from './sql.mjs'
 
 const run = promisify(execFile)
 export const ROOT = new URL('../../', import.meta.url).pathname
-export const PORTS = { aspnetcore: 5001, abp: 5002, nestjs: 5003, adonisjs: 5004, django: 5005, rails: 5006, laravel: 5007 }
+// Ports des conteneurs sur l'hôte. 5001 à 5007 restent aux serveurs de développement : on ne mesure jamais l'un pour l'autre.
+export const PORTS = { aspnetcore: 5011, abp: 5012, nestjs: 5013, adonisjs: 5014, django: 5015, rails: 5016, laravel: 5017 }
 export const PAYMENT_URL = 'http://localhost:5100'
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const compose = (app, args, env = {}) =>

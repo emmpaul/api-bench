@@ -1,9 +1,9 @@
 // Outils communs de la suite de conformité.
 //
-//   BASE_URL=http://localhost:5001 node --test contract/conformance/
+//   BASE_URL=http://localhost:5011 node --test contract/conformance/
 //
 // Variables :
-//   BASE_URL       app à vérifier (http://localhost:5001)
+//   BASE_URL       app à vérifier (http://localhost:5011)
 //   PAYMENT_URL    service de paiement simulé, vu de l'hôte (http://localhost:5100)
 //   CHECKOUT_MODE  hold (défaut) ou lock, comme dans l'app vérifiée
 //   FIXTURES       autre chemin vers fixtures.json
@@ -27,7 +27,7 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-const BASE_URL = (process.env.BASE_URL ?? 'http://localhost:5001').replace(/\/$/, '');
+const BASE_URL = (process.env.BASE_URL ?? 'http://localhost:5011').replace(/\/$/, '');
 const PAYMENT_URL = (process.env.PAYMENT_URL ?? 'http://localhost:5100').replace(/\/$/, '');
 const REQUEST_TIMEOUT_MS = 20_000;
 
