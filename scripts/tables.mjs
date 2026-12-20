@@ -26,7 +26,7 @@ function groups(test) {
     map.set(key, [...(map.get(key) ?? []), run])
   }
   return [...map.values()].map((list) => ({
-    ...list[0], passes: list.length,
+    ...list[0], passes: list.length, runs: list,
     metric: (name, stat) => median(list.map((run) => run.metrics[name]?.[stat])),
     use: (name, stat) => median(list.map((run) => run.usage[name]?.[stat])),
     of: (pick) => median(list.map(pick)),
@@ -34,6 +34,13 @@ function groups(test) {
   }))
 }
 const stagesOf = (group) => Object.keys(group.metrics).map((name) => /^read_ms\{stage:r(\d+)\}$/.exec(name)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b)
+const holdsStage = (run, rate) => {
+  const reads = run.metrics[`read_ms{stage:r${rate}}`]
+  if (!reads?.count) return false
+  const dropped = run.metrics[`dropped_iterations{scenario:r${rate}}`]?.count ?? 0
+  const errors = run.metrics[`unexpected_errors{stage:r${rate}}`]?.rate ?? 0
+  return reads['p(95)'] < 500 && errors < 0.01 && dropped / (reads.count + dropped) < 0.05
+}
 const verdict = (group) => group.violations.length === 0 ? 'respectées' : group.violations.map(({ rule, count }) => `**${rule} (${count})**`).join(', ')
 
 let out = '# Tableaux de mesure\n\nGénérés par `scripts/tables.mjs`. Médiane des passages, temps en millisecondes. Même machine pour k6, l\'app et SQL Server, image SQL Server émulée : comparer les colonnes entre elles, pas à une production.\n\n'
@@ -56,29 +63,37 @@ const stageRows = (test) => groups(test).flatMap((group) => stagesOf(group).map(
   const dropped = group.metric(`dropped_iterations{scenario:r${rate}}`, 'count') ?? 0
   const p95 = group.metric(`read_ms${tag}`, 'p(95)')
   const errors = (group.metric(`unexpected_errors${tag}`, 'rate') ?? 0) * 100
+  const holding = group.runs.filter((run) => holdsStage(run, rate)).length
   return [group.app, ...(test.startsWith('catalog') ? [group.variant.toUpperCase()] : []), rate, count, dropped, ms(group.metric(`read_ms${tag}`, 'med')), ms(p95), ms(group.metric(`read_ms${tag}`, 'p(99)')),
-    format(errors, 1), p95 < 500 && errors < 1 && dropped / (count + dropped) < 0.05 ? 'tient' : '**rupture**']
+    format(errors, 1), `${holding === group.passes ? 'tient' : holding === 0 ? '**rupture**' : '**instable**'} (${holding}/${group.passes})`]
 }).filter(Boolean))
 out += table('Catalogue par paliers', ['App', 'Variante', 'req/s visées', 'Reçues', 'Abandonnées', 'p50', 'p95', 'p99', 'Erreurs %', 'Palier'], stageRows('catalog'),
-  'Variante D : les vues de A, plus le cache du framework. Une lecture abandonne après 5 s et compte comme une erreur. La montée s\'arrête au premier palier hors seuil (p95 de 500 ms ou 1 % d\'erreurs).')
+  'Variante D : les vues de A, plus le cache du framework. Une lecture abandonne après 5 s et compte comme une erreur. La montée s\'arrête au premier palier hors seuil (p95 de 500 ms ou 1 % d\'erreurs). La dernière colonne compte les passages qui tiennent le palier ; un passage arrêté avant compte comme une rupture.')
 out += table('Catalogue par paliers, sans tri par prix', ['App', 'Variante', 'req/s visées', 'Reçues', 'Abandonnées', 'p50', 'p95', 'p99', 'Erreurs %', 'Palier'], stageRows('catalog-noprice'))
+const READS = { categories: 'catégories', list_name: 'liste par nom', list_category: 'liste d\'une catégorie', list_price: 'liste par prix', search: 'recherche', detail: 'détail' }
+const readStat = (variant, op, stat) => median(ok.filter((run) => run.test === 'catalog' && run.variant === variant)
+  .map((run) => run.metrics[`read_ms{stage:r20,op:${op}}`]).filter((reads) => reads?.count).map((reads) => reads[stat]))
+out += table('Lectures à 20 req/s, par variante', ['Lecture', ...['A', 'B', 'C', 'D'].flatMap((variant) => [`${variant} p50`, `${variant} p95`])],
+  Object.entries(READS).map(([op, label]) => [label, ...['a', 'b', 'c', 'd'].flatMap((variant) => [ms(readStat(variant, op, 'med')), ms(readStat(variant, op, 'p(95)'))])]),
+  'Médiane de toutes les apps et de tous les passages. 5000 = abandon par k6.')
 out += table('Framework seul (`/ping`)', ['App', 'req/s visées', 'Reçues', 'Abandonnées', 'p50', 'p95', 'p99', 'Erreurs %', 'Palier'], stageRows('ping'))
 
-const usageHead = ['CPU app %', 'Mo app', 'CPU SQL %', 'CPU k6 %']
-const usage = (group) => [format(group.use(group.app, 'cpuAvg')), format(group.use(group.app, 'mbMax')), format(group.use('mssql', 'cpuAvg')), format(group.use('k6', 'cpuAvg'))]
+const usageHead = ['CPU app %', 'CPU app max %', 'Mo app', 'CPU SQL %', 'CPU SQL max %', 'CPU k6 %', 'CPU k6 max %']
+const usage = (group) => [format(group.use(group.app, 'cpuAvg')), format(group.use(group.app, 'cpuMax')), format(group.use(group.app, 'mbMax')),
+  format(group.use('mssql', 'cpuAvg')), format(group.use('mssql', 'cpuMax')), format(group.use('k6', 'cpuAvg')), format(group.use('k6', 'cpuMax'))]
 out += table('Ressources', ['App', 'Test', 'Variante', 'Mode', ...usageHead, 'Démarrage ms'],
   ['ping', 'catalog', 'journey', 'guessing', 'till', 'same-card'].flatMap((test) => groups(test).map((g) => [g.app, test, g.variant.toUpperCase(), g.mode, ...usage(g), format(g.of((run) => run.startupMs))])),
   '100 % = un processeur. L\'app en a deux, SQL Server six. `docker stats` compte le cache disque dans la mémoire de SQL Server.')
 
-const journeyRow = (g) => [g.app, g.mode, ms(g.metric('read_ms', 'med')), ms(g.metric('read_ms', 'p(95)')), ms(g.metric('enter_ms', 'p(95)')), ms(g.metric('checkout_ms', 'med')), ms(g.metric('checkout_ms', 'p(95)')), ms(g.metric('checkout_ms', 'p(99)')),
+const journeyRow = (g) => [g.app, g.variant.toUpperCase(), g.mode, ms(g.metric('read_ms', 'med')), ms(g.metric('read_ms', 'p(95)')), ms(g.metric('enter_ms', 'p(95)')), ms(g.metric('checkout_ms', 'med')), ms(g.metric('checkout_ms', 'p(95)')), ms(g.metric('checkout_ms', 'p(99)')),
   format((g.metric('unexpected_errors', 'rate') ?? 0) * 100, 2), verdict(g)]
-const journeyHead = ['App', 'Mode', 'Lecture p50', 'Lecture p95', 'Entrée p95', 'Achat p50', 'Achat p95', 'Achat p99', 'Erreurs %', 'Règles SQL']
+const journeyHead = ['App', 'Variante', 'Mode', 'Lecture p50', 'Lecture p95', 'Entrée p95', 'Achat p50', 'Achat p95', 'Achat p99', 'Erreurs %', 'Règles SQL']
 out += table('Parcours', journeyHead, groups('journey').map(journeyRow))
 out += table('Parcours avec un robot', [...journeyHead, 'Essais du robot refusés', 'Essais bloqués (429)'], groups('guessing').map((g) =>
   [...journeyRow(g), format(g.metric('outcomes{op:guess,status:403}', 'count')), format(g.metric('outcomes{op:guess,status:429}', 'count'))]))
 
-out += table('Parcours avec la caisse externe', [...journeyHead, 'Caisse p50', 'Caisse p95', 'Caisse max', 'Caisse abandons', 'Interblocages', 'Attente de verrou ms'], groups('till').map((g) =>
-  [...journeyRow(g), format(g.of((r) => r.till.p50)), format(g.of((r) => r.till.p95)), format(g.of((r) => r.till.max)), format(g.of((r) => r.till.timeouts)), format(g.of((r) => r.sql.deadlocks)),
+out += table('Parcours avec la caisse externe', [...journeyHead, 'Caisse p50', 'Caisse p95', 'Caisse max', 'Caisse abandons (total)', 'Interblocages (total)', 'Attente de verrou ms'], groups('till').map((g) =>
+  [...journeyRow(g), format(g.of((r) => r.till.p50)), format(g.of((r) => r.till.p95)), format(g.of((r) => r.till.max)), g.runs.reduce((sum, run) => sum + run.till.timeouts, 0), g.runs.reduce((sum, run) => sum + run.sql.deadlocks, 0),
     format(g.of((r) => r.sql.waits.filter(({ type }) => type.startsWith('LCK_')).reduce((sum, { ms: wait }) => sum + wait, 0)))]))
 out += table('Cinquante achats sur la même carte', ['App', 'Mode', 'Achat p50', 'Achat p95', 'Achat max', 'Confirmés', 'Refusés', 'En attente', 'Erreurs %', 'Règles SQL'], groups('same-card').map((g) =>
   [g.app, g.mode, ms(g.metric('checkout_ms', 'med')), ms(g.metric('checkout_ms', 'p(95)')), ms(g.metric('checkout_ms', 'max')), ...[201, 402, 202].map((status) => format(g.metric(`outcomes{op:checkout,status:${status}}`, 'count'))),
