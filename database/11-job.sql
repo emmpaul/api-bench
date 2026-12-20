@@ -1,4 +1,3 @@
--- Tâche planifiée de la variante C, une fois par minute. Désactivée tant que la variante C n'est pas choisie.
 USE msdb;
 GO
 IF EXISTS (SELECT 1 FROM dbo.sysjobs WHERE name = N'bench_core refresh') EXEC dbo.sp_delete_job @job_name = N'bench_core refresh';
@@ -11,7 +10,6 @@ EXEC dbo.sp_add_jobserver @job_name = N'bench_core refresh', @server_name = N'(l
 GO
 USE bench_core;
 GO
--- Retire tout ce qu'une variante a pu ajouter.
 CREATE OR ALTER PROCEDURE bench.DropVariant
 AS
 BEGIN

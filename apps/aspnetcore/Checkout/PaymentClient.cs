@@ -14,11 +14,9 @@ public enum ChargeState
 
 public sealed record ChargeResult(ChargeState State, string? ChargeId = null, decimal Amount = 0m)
 {
-    /// <summary>La carte couvre tout : rien à encaisser.</summary>
     public static readonly ChargeResult NotNeeded = new(ChargeState.Approved);
 }
 
-/// <summary>Service de paiement. Le délai de 3 secondes est celui du HttpClient (voir Program.cs).</summary>
 public sealed class PaymentClient(HttpClient http)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerOptions.Web)
@@ -26,7 +24,6 @@ public sealed class PaymentClient(HttpClient http)
         Converters = { new MoneyJsonConverter() },
     };
 
-    /// <summary>Encaisse ; si la réponse ne vient pas, demande au service ce qu'il a enregistré.</summary>
     public async Task<ChargeResult> ChargeAsync(string orderNumber, decimal amount, string paymentToken)
     {
         try
@@ -39,7 +36,6 @@ public sealed class PaymentClient(HttpClient http)
         }
         catch (Exception exception) when (IsUnreachable(exception))
         {
-            // Le GET qui suit tranche.
         }
 
         return await FindAsync(orderNumber, CancellationToken.None);
@@ -74,7 +70,6 @@ public sealed class PaymentClient(HttpClient http)
         };
     }
 
-    // HttpClient signale un délai dépassé par une TaskCanceledException ; une annulation demandée passe, elle.
     private static bool IsUnreachable(Exception exception) => exception
         is HttpRequestException
         or JsonException

@@ -21,7 +21,6 @@ public sealed class OrdersController(CoreProcedures procedures) : ControllerBase
             return ApiError.FromOutcome(placed.Outcome);
         }
 
-        // Le statut vient du reçu, relu après coup : il a pu changer depuis le rejeu ou le paiement.
         var order = await ReadOrderAsync(token, placed.OrderNumber!, CancellationToken.None)
             ?? throw new InvalidOperationException($"Reçu introuvable pour la commande {placed.OrderNumber}.");
         return order.Status switch
@@ -44,7 +43,6 @@ public sealed class OrdersController(CoreProcedures procedures) : ControllerBase
 
     private async Task<OrderResponse?> ReadOrderAsync(string token, string orderNumber, CancellationToken cancellationToken)
     {
-        // Une rangée par ligne de commande ; l'en-tête est répété sur chacune.
         var rows = await procedures.GetReceiptAsync(token, orderNumber, cancellationToken);
         var header = rows[0];
         if (header.Outcome != "ok")

@@ -1,8 +1,3 @@
-// Campagne de charge, en une commande :
-//   node scripts/campaign.mjs                         version courte, toutes les apps présentes
-//   node scripts/campaign.mjs --profile long          trois passages, durées longues
-//   node scripts/campaign.mjs --apps aspnetcore,rails --tests catalog,journey --variants c
-// Écrit results/runs.json (résumé versionné) ; le détail brut reste dans results/raw/.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
@@ -22,15 +17,13 @@ const PROFILES = {
 const profile = PROFILES[args.profile]
 const apps = (args.apps?.split(',') ?? Object.keys(PORTS)).filter((app) => existsSync(`${ROOT}apps/${app}/compose.yaml`))
 const passes = Number(args.passes ?? profile.passes)
-const BASE = args.variants?.split(',')[0] ?? 'c'     // variante des tests qui ne comparent pas les variantes
+const DEFAULT_VARIANT = args.variants?.split(',')[0] ?? 'c'
 
-// D = les vues de A, plus le cache du framework.
 const VARIANTS = { a: { file: 'a', cache: 0 }, b: { file: 'b', cache: 0 }, c: { file: 'c', cache: 0 }, d: { file: 'a', cache: 60 } }
 const PLAN = [
   { test: 'smoke', script: 'smoke', writes: true },
   { test: 'ping', script: 'ping', env: { SECONDS: profile.pingStep } },
   ...(args.variants?.split(',') ?? ['a', 'b', 'c', 'd']).map((variant) => ({ test: 'catalog', script: 'catalog', variant, env: { SECONDS: profile.step } })),
-  // Sans le tri par prix : ce que A et B tiennent quand la fonction de prix ne s'exécute que sur la page affichée.
   ...['a', 'b'].filter((variant) => !args.variants || args.variants.split(',').includes(variant))
     .map((variant) => ({ test: 'catalog-noprice', script: 'catalog', variant, env: { SECONDS: profile.step, PRICE_SORT: 'off' } })),
   { test: 'journey', script: 'journey', writes: true, env: { SECONDS: profile.seconds } },
@@ -66,8 +59,7 @@ function k6(script, env, out) {
   return { child, done }
 }
 
-/** Amène l'app et la base dans la configuration du test, sans redémarrage inutile. */
-async function prepare(app, { mode = 'hold', variant = BASE, writes }) {
+async function prepare(app, { mode = 'hold', variant = DEFAULT_VARIANT, writes }) {
   const { file, cache } = VARIANTS[variant]
   if (state.file !== file) { await runFile(`variants/${file}.sql`); state.file = file; state.warm = null }
   const wanted = `${app}/${mode}/${cache}`
@@ -77,7 +69,6 @@ async function prepare(app, { mode = 'hold', variant = BASE, writes }) {
     state.app = wanted; state.warm = null; state.startupMs = startupMs
   }
   if (writes) await reset()
-  // Préchauffage : JIT, pools de connexions, plans d'exécution, pages en mémoire.
   if (state.warm !== `${wanted}/${file}`) {
     await k6('catalog', { BASE_URL: base(app), RATES: '20', SECONDS: 4 }, 'results/raw/warmup.json').done
     if (writes) { await k6('smoke', { BASE_URL: base(app), ITERATIONS: 10 }, 'results/raw/warmup.json').done; await verify(); await reset() }
@@ -87,7 +78,7 @@ async function prepare(app, { mode = 'hold', variant = BASE, writes }) {
 const base = (app) => `http://localhost:${PORTS[app]}`
 
 async function execute(app, entry, pass) {
-  const { test, script, mode = 'hold', variant = BASE, env = {}, writes, till, crash } = entry
+  const { test, script, mode = 'hold', variant = DEFAULT_VARIANT, env = {}, writes, till, crash } = entry
   const id = `${app}-${test}-${variant}-${mode}-${pass}`
   await prepare(app, { mode, variant, writes })
   const finishSql = await observeSql(id)
@@ -118,7 +109,7 @@ async function execute(app, entry, pass) {
     crashInfo.slowestOrderMs = +slowest
   }
   const tillStats = till ? (await query(`SELECT DISTINCT COUNT(*) OVER (), PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY elapsed_ms) OVER (), PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY elapsed_ms) OVER (),
-      MAX(elapsed_ms) OVER (), SUM(CASE error_number WHEN 1222 THEN 1 ELSE 0 END) OVER (), SUM(CASE error_number WHEN 1205 THEN 1 ELSE 0 END) OVER () FROM bench.till_sample WHERE run = '${id}'`))
+      MAX(elapsed_ms) OVER (), SUM(CASE outcome WHEN 'timeout' THEN 1 ELSE 0 END) OVER (), SUM(CASE outcome WHEN 'deadlock' THEN 1 ELSE 0 END) OVER () FROM bench.till_sample WHERE run = '${id}'`))
     .map(([debits, p50, p95, max, timeouts, deadlocks]) => ({ debits: +debits, p50: +p50, p95: +p95, max: +max, timeouts: +timeouts, deadlocks: +deadlocks }))[0] : undefined
   if (!existsSync(ROOT + out)) throw new Error(`k6 n'a rien écrit pour ${id} (code ${code}) :\n${log.slice(-2000)}`)
   const summary = JSON.parse(readFileSync(ROOT + out, 'utf8'))
@@ -130,7 +121,6 @@ async function execute(app, entry, pass) {
   console.log(`${new Date().toTimeString().slice(0, 8)} ${id} : ${Math.round(durationMs / 1000)} s, k6 ${code}${violated}`)
 }
 
-/** Garde les valeurs utiles du résumé de k6, arrondies. */
 function compact(metrics) {
   const keep = /^(read_ms|enter_ms|checkout_ms|booking_ms|guess_ms|unexpected_errors|outcomes|final_outcomes|http_reqs|iterations|dropped_iterations|iteration_duration)/
   return Object.fromEntries(Object.entries(metrics).filter(([name]) => keep.test(name)).map(([name, metric]) =>
@@ -138,14 +128,13 @@ function compact(metrics) {
 }
 
 for (let pass = 1; pass <= passes; pass++) {
-  // Ordre tourné d'un passage à l'autre : aucune app n'est toujours mesurée en premier.
   const order = apps.map((_, i) => apps[(i + pass - 1) % apps.length])
   if (pass % 2 === 0) order.reverse()
   for (const app of order) {
     for (const entry of PLAN) {
       try { await execute(app, entry, pass) } catch (error) {
         console.error(`ÉCHEC ${app} ${entry.test} : ${error.message}`)
-        runs.push({ campaign, app, test: entry.test, variant: entry.variant ?? BASE, mode: entry.mode ?? 'hold', pass, failed: error.message.slice(0, 500) })
+        runs.push({ campaign, app, test: entry.test, variant: entry.variant ?? DEFAULT_VARIANT, mode: entry.mode ?? 'hold', pass, failed: error.message.slice(0, 500) })
         writeFileSync(runsFile, JSON.stringify(runs, null, 1) + '\n')
         state.app = null
       }

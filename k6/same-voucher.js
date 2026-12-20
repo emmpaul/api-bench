@@ -1,4 +1,3 @@
-// Cinquante réservations simultanées du même bon : une seule doit réussir.
 import { bookingMs, call, openSessions, summary, trendStats, vouchers, waitUntil } from './lib/common.js'
 
 const clients = Number(__ENV.CLIENTS || 50)

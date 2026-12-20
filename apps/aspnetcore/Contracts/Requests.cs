@@ -2,8 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AspNetCoreApi.Contracts;
 
-// Une propriété non annulable est obligatoire : MVC ajoute lui-même la règle « Required ».
-
 public record LangQuery
 {
     [AllowedValues("fr", "en")]
@@ -12,21 +10,15 @@ public record LangQuery
 
 public sealed record ProductQuery : LangQuery
 {
-    // Sans DisplayFormat, MVC lit un paramètre vide comme un paramètre absent.
-    private const string PricePattern = @"^[0-9]{1,10}(\.[0-9]{1,2})?$";
-
     [Range(1, int.MaxValue)]
     public int? Category { get; init; }
 
     [Range(1, int.MaxValue)]
     public int? Region { get; init; }
 
-    // En chaîne : le convertisseur de décimaux de MVC accepte « 1e2 » et « 1,50 ».
-    [DisplayFormat(ConvertEmptyStringToNull = false), Length(1, 13), RegularExpression(PricePattern)]
-    public string? MinPrice { get; init; }
+    public Price? MinPrice { get; init; }
 
-    [DisplayFormat(ConvertEmptyStringToNull = false), Length(1, 13), RegularExpression(PricePattern)]
-    public string? MaxPrice { get; init; }
+    public Price? MaxPrice { get; init; }
 
     [DisplayFormat(ConvertEmptyStringToNull = false), Length(1, 50)]
     public string? Q { get; init; }
@@ -49,7 +41,6 @@ public sealed record CartRequest([MaxLength(50)] IReadOnlyList<CartLineRequest> 
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        // Ni MVC ni System.Text.Json ne refusent un élément null dans une liste.
         if (Lines.Any(line => line is null))
         {
             yield return new ValidationResult("Une ligne est vide.", [nameof(Lines)]);

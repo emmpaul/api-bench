@@ -1,7 +1,3 @@
-// Joue la conformité d'une app dans chaque mode et vérifie ensuite les règles en SQL.
-//   node scripts/conformance.mjs aspnetcore                 hold, lock, cache, puis source remplacée
-//   node scripts/conformance.mjs aspnetcore --cases hold
-// Écrit results/conformance.json (une rangée par app et par cas, la plus récente).
 import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
@@ -14,7 +10,7 @@ const CASES = {
   hold: { mode: 'hold', cache: 0, variant: 'b' },
   lock: { mode: 'lock', cache: 0, variant: 'b' },
   cache: { mode: 'hold', cache: 60, variant: 'b' },
-  next: { mode: 'hold', cache: 0, variant: 'next' },     // question 3 : autre système derrière les vues
+  next: { mode: 'hold', cache: 0, variant: 'next' },
 }
 const file = `${ROOT}results/conformance.json`
 mkdirSync(`${ROOT}results/raw`, { recursive: true })

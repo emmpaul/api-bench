@@ -1,4 +1,3 @@
--- Mesure des variantes sans API : chaque appel est chronométré dans le serveur.
 USE bench_core;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -8,7 +7,6 @@ CREATE TABLE bench.sql_sample (
     elapsed_us bigint NOT NULL, cpu_ms int NOT NULL, finished_at datetime2(3) NOT NULL, error_number int NULL
 );
 GO
--- Répète une charge jusqu'à @seconds ou @max_calls. Les paramètres changent à chaque appel ; leur tirage n'est pas chronométré.
 CREATE OR ALTER PROCEDURE bench.RunWorkload
     @variant varchar(10), @workload varchar(30), @clients int, @seconds int, @max_calls int
 AS
@@ -17,7 +15,6 @@ BEGIN
     DECLARE @stop datetime2(3) = DATEADD(second, @seconds, SYSUTCDATETIME()), @i int = 0, @start datetime2(7), @elapsed bigint,
             @cpu int, @cpu_after int, @error int, @r int, @code varchar(20), @client varchar(64), @token varchar(64), @catalog int, @category int,
             @q nvarchar(60), @page int, @product int;
-    -- Les requêtes du catalogue sont celles que les API enverront par leur ORM.
     DECLARE @params nvarchar(200) = N'@catalog int, @lang nchar(2), @category int, @q nvarchar(60), @skip int, @min decimal(12,2), @max decimal(12,2), @id int';
     DECLARE @sql nvarchar(max) = CASE @workload
         WHEN 'list_name' THEN N'SELECT product_id, name, category_id, region_id, supplier, price FROM app.product WHERE catalog_id = @catalog AND lang = @lang ORDER BY name, product_id OFFSET @skip ROWS FETCH NEXT 24 ROWS ONLY'
@@ -35,7 +32,6 @@ BEGIN
         IF @workload = 'enter_unknown' SET @code = CONCAT('X', @r, @i);
         IF @workload = 'book_voucher'
         BEGIN
-            -- La session est créée à la main : seul BookVoucher est mesuré.
             SET @token = LOWER(CONVERT(varchar(64), CRYPT_GEN_RANDOM(32), 2));
             INSERT app.session (token_hash, kind, sale_id, catalog_id, created_at, expires_at)
             SELECT HASHBYTES('SHA2_256', @token), 'V', sale_id, catalog_id, SYSUTCDATETIME(), DATEADD(hour, 1, SYSUTCDATETIME())

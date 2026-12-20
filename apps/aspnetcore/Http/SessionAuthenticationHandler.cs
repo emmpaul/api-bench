@@ -9,13 +9,8 @@ using Microsoft.Extensions.Options;
 
 namespace AspNetCoreApi.Http;
 
-/// <summary>Session de la requête, telle que la base l'a donnée au moment de vérifier le jeton.</summary>
 public sealed record CurrentSession(string Token, int CatalogId, decimal Balance);
 
-/// <summary>
-/// Vérifie le jeton par app.GetBalance. L'autorisation passe avant la liaison du modèle : un mauvais jeton
-/// donne 401 même si le corps est invalide.
-/// </summary>
 public sealed class SessionAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory logger,
@@ -26,7 +21,6 @@ public sealed class SessionAuthenticationHandler(
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        // Le schéma par défaut s'exécute pour toutes les routes ; les routes publiques ne touchent pas la base.
         if (Context.GetEndpoint()?.Metadata.GetMetadata<IAuthorizeData>() is null)
         {
             return AuthenticateResult.NoResult();

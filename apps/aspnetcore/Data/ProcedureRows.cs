@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AspNetCoreApi.Data;
 
-// Rangées rendues par les procédures de la porte. Les colonnes sont NULL quand « outcome » est un refus.
-
 public sealed class EnteredCode
 {
     [Column("outcome")] public required string Outcome { get; init; }

@@ -1,4 +1,3 @@
--- Compte restreint des API : lire trois vues, exécuter les procédures de la porte, rien d'autre.
 USE master;
 GO
 IF SUSER_ID('bench_api') IS NULL

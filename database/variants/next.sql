@@ -1,6 +1,3 @@
--- Question 3 : l'ancien système est remplacé par un nouveau, aux tables différentes.
--- Seule la source des vues change ; ni les API ni les procédures ne bougent.
--- Le solde, les ventes et les commandes restent dans legacy : ce sont des écritures, pas des vues.
 USE bench_core;
 GO
 EXEC bench.DropVariant;
@@ -10,7 +7,6 @@ IF SCHEMA_ID('nextgen') IS NULL EXEC ('CREATE SCHEMA nextgen AUTHORIZATION dbo')
 GO
 DROP TABLE IF EXISTS nextgen.item_text, nextgen.item_channel, nextgen.item, nextgen.vendor, nextgen.section_text, nextgen.levy, nextgen.code_index;
 GO
--- Textes par langue en rangées, prix déjà calculé, canaux de vente par article, identifiants propres au nouveau système.
 CREATE TABLE nextgen.vendor (vendor_key int IDENTITY(1,1) PRIMARY KEY, old_id int NOT NULL, display_name nvarchar(100) NOT NULL);
 CREATE TABLE nextgen.item (
     item_key int IDENTITY(5000000,1) PRIMARY KEY, public_id int NOT NULL UNIQUE, vendor_key int NOT NULL, section_id int NOT NULL,

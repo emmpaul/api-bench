@@ -1,4 +1,3 @@
-// Chaque route, un utilisateur.
 import { attemptKey, call, cards, checkout, checkoutMs, bookingMs, enterMs, openSessions, summary, trendStats, vouchers } from './lib/common.js'
 
 export const options = { summaryTrendStats: trendStats, vus: 1, iterations: Number(__ENV.ITERATIONS || 5), thresholds: { unexpected_errors: ['rate==0'] } }

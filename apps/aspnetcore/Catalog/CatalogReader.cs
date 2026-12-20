@@ -1,4 +1,3 @@
-using System.Globalization;
 using AspNetCoreApi.Configuration;
 using AspNetCoreApi.Contracts;
 using AspNetCoreApi.Data;
@@ -8,7 +7,6 @@ using Microsoft.Extensions.Options;
 
 namespace AspNetCoreApi.Catalog;
 
-/// <summary>Lecture du catalogue, derrière le cache mémoire quand CATALOG_CACHE_SECONDS est positif.</summary>
 public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<CatalogOptions> options)
 {
     private readonly TimeSpan _lifetime = TimeSpan.FromSeconds(options.Value.CacheSeconds);
@@ -21,7 +19,6 @@ public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<
                 .Select(c => new CategoryItem(c.CategoryId, c.Name))
                 .ToListAsync(cancellationToken)));
 
-    // ProductQuery est un record : deux filtres égaux donnent la même clé, langue comprise.
     public Task<ProductPage> ListProductsAsync(int catalogId, ProductQuery query, CancellationToken cancellationToken) =>
         CachedAsync(("products", catalogId, query), () => LoadPageAsync(catalogId, query, cancellationToken));
 
@@ -44,26 +41,22 @@ public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<
             products = products.Where(p => p.RegionId == region);
         }
 
-        if (query.MinPrice is not null)
+        if (query.MinPrice is { Amount: var minPrice })
         {
-            var minPrice = ParsePrice(query.MinPrice);
             products = products.Where(p => p.Price >= minPrice);
         }
 
-        if (query.MaxPrice is not null)
+        if (query.MaxPrice is { Amount: var maxPrice })
         {
-            var maxPrice = ParsePrice(query.MaxPrice);
             products = products.Where(p => p.Price <= maxPrice);
         }
 
         if (query.Q is { } text)
         {
-            // EF Core échappe lui-même %, _ et [ dans le motif LIKE.
             products = products.Where(p => p.Name.Contains(text));
         }
 
         var total = await products.CountAsync(cancellationToken);
-        // Calculé en long : la page peut aller jusqu'à 2147483647.
         var offset = (query.Page - 1L) * query.PageSize;
         if (offset >= total)
         {
@@ -84,9 +77,6 @@ public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<
             .ToListAsync(cancellationToken);
         return new ProductPage(items, query.Page, query.PageSize, total);
     }
-
-    private static decimal ParsePrice(string price) =>
-        decimal.Parse(price, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
 
     private Task<T> CachedAsync<T>(object key, Func<Task<T>> load)
     {

@@ -1,11 +1,3 @@
-// Service de paiement simulé. Un seul fichier, aucune dépendance, tout en mémoire.
-//
-// Réglages (variables d'environnement, puis à chaud par PUT /config) :
-//   LATENCY_MS    latence de POST /charges, en millisecondes (300)
-//   DECLINE_RATE  part des paiements refusés (0.02)
-//   TIMEOUT_RATE  part des délais dépassés (0.01), moitié encaissés, moitié perdus
-//
-// Les montants restent des chaînes du début à la fin.
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -32,9 +24,7 @@ class InvalidRequest extends Error {}
 export function createPaymentServer(initialConfig) {
   let config = mergeConfig({ latencyMs: 300, declineRate: 0.02, timeoutRate: 0.01 }, initialConfig);
 
-  // orderNumber -> { chargeId, orderNumber, amount, status }
   const charges = new Map();
-  // Demandes perdues : rien n'est encaissé, GET /charges/{n} répond 404.
   const lost = new Set();
 
   function drawOutcome(paymentToken) {
@@ -46,8 +36,6 @@ export function createPaymentServer(initialConfig) {
     return 'approved';
   }
 
-  // L'issue est enregistrée ici, de façon synchrone et avant toute attente : deux envois
-  // simultanés du même orderNumber ne peuvent donc pas tirer deux issues.
   function registerCharge({ orderNumber, amount, paymentToken }) {
     const known = charges.get(orderNumber);
     if (known) return { charge: known, held: false };
@@ -83,7 +71,6 @@ export function createPaymentServer(initialConfig) {
     else sendError(res, 404, 'charge_not_found');
   }
 
-  // Export par lots : un gros tableau ne doit pas bloquer les paiements en cours.
   async function exportCharges(res) {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     let batch = [];
@@ -137,8 +124,6 @@ export function createPaymentServer(initialConfig) {
       return sendError(res, 500, 'internal_error');
     });
   });
-  // Plus long que les pools des clients : sinon le service ferme une connexion
-  // au moment où l'app la réutilise, et un ECONNRESET passe pour un délai dépassé.
   server.keepAliveTimeout = 75_000;
   return server;
 }
@@ -212,7 +197,6 @@ function drained(res) {
 
 function respondLater(res, delayMs, status, body) {
   const timer = setTimeout(() => sendJson(res, status, body), delayMs);
-  // L'app abandonne après 3 s : inutile de garder la minuterie d'une connexion fermée.
   res.once('close', () => clearTimeout(timer));
 }
 
@@ -245,6 +229,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   server.listen({ port, host: '0.0.0.0', backlog: 4096 }, () => {
     console.log(`Paiement simulé sur le port ${port}`);
   });
-  // Node est le processus 1 du conteneur : sans ceci, `docker stop` attend 10 s.
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => process.exit(0));
 }

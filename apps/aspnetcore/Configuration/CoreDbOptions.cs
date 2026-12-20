@@ -23,7 +23,6 @@ public sealed class CoreDbOptions
     [Range(1, 1000), ConfigurationKeyName("CORE_DB_POOL")]
     public int Pool { get; init; } = 20;
 
-    // L'app n'a qu'un processus et qu'une chaîne de connexion : Max Pool Size est le plafond total.
     public string ToConnectionString() => new SqlConnectionStringBuilder
     {
         DataSource = $"{Host},{Port}",

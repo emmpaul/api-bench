@@ -1,5 +1,3 @@
-// Variante C : délai réel entre une écriture de l'ancien système et sa visibilité par les vues.
-// node scripts/freshness.mjs   (environ une minute par relevé, le temps d'un passage de la tâche)
 import { writeFileSync } from 'node:fs'
 import { query, runSql } from './lib/sql.mjs'
 

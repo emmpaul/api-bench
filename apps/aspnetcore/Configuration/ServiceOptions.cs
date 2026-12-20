@@ -4,6 +4,8 @@ namespace AspNetCoreApi.Configuration;
 
 public sealed class PaymentOptions
 {
+    public static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(3);
+
     [Required, ConfigurationKeyName("PAYMENT_URL")]
     public Uri? Url { get; init; }
 }

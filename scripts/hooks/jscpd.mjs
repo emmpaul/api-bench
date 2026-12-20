@@ -1,5 +1,3 @@
-// Hook PostToolUse : cherche du copier-coller entre le fichier modifié et le reste de son projet.
-// La portée est l'app du fichier, ou le code commun : deux apps qui se ressemblent sont voulues, elles suivent le même contrat.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

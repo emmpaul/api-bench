@@ -3,8 +3,6 @@ using AspNetCoreApi.Http;
 
 namespace AspNetCoreApi.Contracts;
 
-// Un decimal sort en chaîne à deux décimales (MoneyJsonConverter, posé pour toute l'app) ; un taux, à cinq.
-
 public sealed record PingResponse(string Status);
 
 public sealed record SessionResponse(string Token, string Kind, decimal? Balance, DateTimeOffset ExpiresAt);

@@ -4,7 +4,6 @@ using System.Text.Json.Serialization;
 
 namespace AspNetCoreApi.Http;
 
-/// <summary>Un decimal s'écrit en chaîne à nombre fixe de décimales, jamais en nombre JSON.</summary>
 public abstract class FixedDecimalJsonConverter(string format) : JsonConverter<decimal>
 {
     public override decimal Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>

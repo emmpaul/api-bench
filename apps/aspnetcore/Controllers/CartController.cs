@@ -26,7 +26,6 @@ public sealed class CartController(AppDbContext db, CoreProcedures procedures) :
         var lines = await ReadLinesAsync(session.CatalogId, request.Lines, cancellationToken);
         if (lines.Count != request.Lines.Count)
         {
-            // Un produit a été retiré juste après l'enregistrement.
             return ApiError.FromOutcome("product_unavailable");
         }
 

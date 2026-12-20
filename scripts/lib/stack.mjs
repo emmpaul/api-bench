@@ -1,4 +1,3 @@
-// Conteneurs, mesures système et état de SQL Server autour d'un test.
 import { spawn, execFile } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { promisify } from 'node:util'
@@ -6,7 +5,6 @@ import { query, runSql } from './sql.mjs'
 
 const run = promisify(execFile)
 export const ROOT = new URL('../../', import.meta.url).pathname
-// Ports des conteneurs sur l'hôte. 5001 à 5007 restent aux serveurs de développement : on ne mesure jamais l'un pour l'autre.
 export const PORTS = { aspnetcore: 5011, abp: 5012, nestjs: 5013, adonisjs: 5014, django: 5015, rails: 5016, laravel: 5017 }
 export const PAYMENT_URL = 'http://localhost:5100'
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -18,7 +16,6 @@ export async function freeGigabytes() {
   return Number(stdout.trim().split('\n').at(-1).split(/\s+/)[3])
 }
 
-/** Lance une app seule dans la configuration voulue et attend qu'elle réponde. Retourne son temps de démarrage. */
 export async function startApp(app, { mode = 'hold', cache = 0, build = false } = {}) {
   if ((await freeGigabytes()) < 8) throw new Error('Moins de 8 Go libres : arrêt.')
   for (const running of Object.keys(PORTS)) {
@@ -33,7 +30,7 @@ export async function startApp(app, { mode = 'hold', cache = 0, build = false } 
 export async function waitForApp(app, limitMs = 90_000) {
   const limit = Date.now() + limitMs
   while (Date.now() < limit) {
-    try { if ((await fetch(`http://localhost:${PORTS[app]}/ping`, { signal: AbortSignal.timeout(1000) })).ok) return } catch { /* pas encore prête */ }
+    try { if ((await fetch(`http://localhost:${PORTS[app]}/ping`, { signal: AbortSignal.timeout(1000) })).ok) return } catch { }
     await sleep(100)
   }
   throw new Error(`${app} ne répond pas après ${limitMs / 1000} s`)
@@ -42,7 +39,6 @@ export const stopApp = (app) => compose(app, ['stop', '-t', '5', app])
 export const killApp = (app) => compose(app, ['kill', app])
 export const reviveApp = (app) => compose(app, ['start', app])
 
-/** Échantillonne processeur et mémoire des conteneurs et d'un processus de l'hôte (k6). */
 export function sampleUsage(app, pid) {
   const usage = {}
   const add = (name, cpu, mb) => { const u = (usage[name] ??= { cpu: [], mb: [] }); u.cpu.push(cpu); if (mb) u.mb.push(mb) }
@@ -68,7 +64,6 @@ const waits = async () => new Map((await query(`SELECT wait_type, wait_time_ms, 
   UNION ALL SELECT 'DEADLOCKS', cntr_value, 0 FROM sys.dm_os_performance_counters WHERE counter_name LIKE 'Number of Deadlocks%' AND instance_name LIKE '[_]Total%'`))
   .map(([type, ms, count]) => [type, { ms: +ms, count: +count }]))
 
-/** Vide le Query Store et note les attentes ; la fonction retournée donne ce qui a changé. */
 export async function observeSql(planPrefix) {
   await runSql('ALTER DATABASE bench_core SET QUERY_STORE CLEAR')
   const before = await waits()
@@ -76,7 +71,6 @@ export async function observeSql(planPrefix) {
     const after = await waits()
     const delta = [...after].map(([type, value]) => ({ type, ms: value.ms - (before.get(type)?.ms ?? 0), count: value.count - (before.get(type)?.count ?? 0) }))
     await runSql('EXEC sys.sp_query_store_flush_db')
-    // Les outils du banc (schéma bench, requêtes sys) ne comptent pas dans le temps des API.
     const rows = await query(`SELECT TOP 12 q.query_id, MIN(p.plan_id), SUM(s.count_executions), CAST(SUM(s.avg_duration * s.count_executions) / 1000 AS bigint),
         CAST(SUM(s.avg_cpu_time * s.count_executions) / 1000 AS bigint), CAST(MAX(s.max_duration) / 1000 AS bigint),
         CAST(SUM(SUM(s.avg_duration * s.count_executions)) OVER () / 1000 AS bigint), CAST(SUM(SUM(s.avg_cpu_time * s.count_executions)) OVER () / 1000 AS bigint),
@@ -102,7 +96,6 @@ export async function observeSql(planPrefix) {
   }
 }
 
-/** Attend la fin de la reprise, importe les encaissements et vérifie les règles. */
 export async function verify({ limitMs = 60_000 } = {}) {
   const started = Date.now()
   let pending
@@ -113,7 +106,6 @@ export async function verify({ limitMs = 60_000 } = {}) {
   const charges = await (await fetch(`${PAYMENT_URL}/charges`)).json()
   await runSql('TRUNCATE TABLE bench.charge')
   for (let i = 0; i < charges.length; i += 500) {
-    // Une charge par ligne : sqlcmd coupe les lignes trop longues, au milieu du JSON.
     const json = `[${charges.slice(i, i + 500).map((charge) => JSON.stringify(charge)).join(',\n')}]`.replaceAll("'", "''")
     await runSql(`INSERT bench.charge SELECT orderNumber, amount, status, chargeId FROM OPENJSON(N'${json}') WITH (orderNumber varchar(20), amount decimal(12,2), status varchar(10), chargeId varchar(64))`)
   }

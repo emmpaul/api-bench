@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace AspNetCoreApi.Http;
 
-/// <summary>Forme unique des erreurs, et traduction des refus de la porte SQL en réponses HTTP.</summary>
 public sealed record ApiError(string Error, string Message)
 {
     public static readonly ApiError InvalidSession = new("invalid_session", "Session absente, inconnue ou expirée.");

@@ -12,6 +12,7 @@ scripts/db-build.sh                                     # détruit et régénèr
 scripts/sql.sh -Q "SELECT ..."                          # requête en sa dans bench_core
 scripts/sql.sh variants/b.sql                           # change la source des vues (a, b, c ou next)
 node --test database/tests/                             # droits, procédure legacy, règles SQL
+node scripts/comment-ceiling.mjs                        # plafond de commentaires par dossier ; --lower l'abaisse après un nettoyage
 
 node scripts/conformance.mjs <app> --build              # hold, lock, cache, next ; une app est finie quand les quatre passent
 node scripts/conformance.mjs <app> --cases hold         # un seul cas ; détail des échecs dans results/raw/conformance-<app>-<cas>.tap

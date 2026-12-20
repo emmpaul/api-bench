@@ -1,6 +1,3 @@
-// Trafic normal : 80 % navigation, 15 % entrée de code, 5 % achat ou réservation.
-// GUESS=1 ajoute un robot qui essaie des codes au hasard. BUY_SHARE change la part d'achats : le test de la caisse
-// la monte à 20 % sur vingt cartes, sinon les achats ne se croisent presque jamais.
 import { book, browse, call, cards, enterCode, enterMs, openSessions, pick, pickCard, purchase, random, summary, trendStats, vouchers } from './lib/common.js'
 import { Trend } from 'k6/metrics'
 
@@ -29,7 +26,6 @@ export function journey({ tokens }) {
   else if (r < 0.815 + buyShare) book(vouchers[random(vouchers.length)])
   else enterCode(pickCard().code)
 }
-// Le robot a cinq clés : la limite par client doit l'arrêter presque tout de suite.
 export function robot() {
   call('POST', '/sessions', { body: { code: `V${random(1e9)}` }, headers: { 'X-Client-Key': `robot-${random(5)}` }, op: 'guess', expected: [403, 429], trend: guessMs })
 }

@@ -10,7 +10,6 @@ namespace AspNetCoreApi.Controllers;
 [Route("sessions")]
 public sealed class SessionsController(CoreProcedures procedures) : ControllerBase
 {
-    // La porte ne dit pas combien attendre : la fenêtre entière est la seule borne sûre.
     private const int AttemptWindowSeconds = 60;
 
     [HttpPost]
@@ -23,7 +22,6 @@ public sealed class SessionsController(CoreProcedures procedures) : ControllerBa
         switch (session.Outcome)
         {
             case "ok":
-                // datetime2 n'a pas de fuseau ; la porte écrit en UTC.
                 var expiresAt = new DateTimeOffset(session.ExpiresAt!.Value, TimeSpan.Zero);
                 return StatusCode(
                     StatusCodes.Status201Created,

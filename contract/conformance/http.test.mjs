@@ -39,7 +39,6 @@ test('le jeton est vérifié avant les paramètres et le corps', async () => {
 });
 
 test('un bon jeton suivi de caractères en trop est inconnu', async () => {
-  // Un paramètre SQL trop court tronque sans erreur, et le jeton redevient bon.
   const token = await openSession(fixtures.cards[0].code);
   expectStatus(await api('GET', '/products/1', { token }), 200);
   for (const suffix of ['x', 'x'.repeat(300)]) {

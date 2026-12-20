@@ -34,7 +34,6 @@ test('commande confirmée, rejeu, lecture, solde dépensé, une seule charge du 
   assert.deepEqual(await findCharge(order.number), { amount: '16.35', status: 'approved' });
   assert.equal(await balanceOf(code), '0.00');
 
-  // Une commande confirmée vide le panier.
   expectError(await checkout(token), 409, 'cart_empty');
 });
 
@@ -64,7 +63,6 @@ test('paiement refusé : 402, le même au second envoi, solde rendu, panier gard
   assert.equal(replayed.status, 402, replayed.label);
   assert.deepEqual(replayed.body, declined.body);
 
-  // Le panier est gardé après un refus : une nouvelle clé suffit pour réessayer.
   const order = expectStatus(await checkout(token), 201);
   assert.deepEqual(order, { number: order.number, status: 'confirmed', ...OVER_FIFTY.order });
   assert.equal(await balanceOf(code), '0.00');
@@ -81,7 +79,6 @@ test('cinq envois simultanés de la même clé : une seule commande', async () =
   assert.equal(created.length, 1, responses.map((response) => response.label).join('\n'));
   const order = created[0].body;
   for (const response of responses) {
-    // Un envoi qui arrive pendant le paiement voit la commande en attente (202).
     assert.ok([200, 201, 202].includes(response.status), response.label);
     const status = response.status === 202 ? 'pending' : 'confirmed';
     assert.deepEqual(response.body, { ...order, status }, response.label);
@@ -207,6 +204,6 @@ test('POST /checkout : entrées invalides, sans créer de commande', async () =>
   for (const body of invalidBodies) {
     expectError(await api('POST', '/checkout', { token, body }), 400, 'invalid_request');
   }
-  // La clé n'a servi à rien jusqu'ici : 201, pas 200.
-  expectStatus(await api('POST', '/checkout', { token, body: valid }), 201);
+  const accepted = await api('POST', '/checkout', { token, body: valid });
+  assert.equal(accepted.status, 201, 'une entrée invalide a consommé la clé de tentative');
 });

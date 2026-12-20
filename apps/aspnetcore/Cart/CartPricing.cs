@@ -5,7 +5,6 @@ namespace AspNetCoreApi.Cart;
 
 public static class CartPricing
 {
-    /// <summary>Calcule les montants du panier. Chaque taxe est arrondie une seule fois, sur le sous-total.</summary>
     public static CartResponse Price(IReadOnlyList<CartLine> lines, IReadOnlyList<TaxRate> rates, decimal balance)
     {
         var subtotal = lines.Sum(line => line.LineTotal);

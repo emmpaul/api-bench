@@ -1,4 +1,3 @@
--- Codes utilisables par la conformité, k6 et les mesures SQL : actifs, valides et sans doublon.
 USE bench_core;
 GO
 SELECT CAST(ROW_NUMBER() OVER (ORDER BY c.card_id) AS int) AS n, c.card_id, c.card_code, c.balance, b.catalog_id

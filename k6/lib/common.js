@@ -1,4 +1,3 @@
-// Outils communs des scripts k6. BASE_URL désigne l'app, OUT le fichier du résumé.
 import http from 'k6/http'
 import { SharedArray } from 'k6/data'
 import { Counter, Rate, Trend } from 'k6/metrics'
@@ -10,7 +9,6 @@ export const CARD_POOL = Number(__ENV.CARD_POOL || 20000)
 const load = (name) => JSON.parse(open('../data/pool.json'))[name]
 export const cards = new SharedArray('cards', () => load('cards'))
 export const vouchers = new SharedArray('vouchers', () => load('vouchers'))
-// Les seuils regardent chaque étape à part : une moyenne sur tout le test cacherait la rupture.
 export const readMs = new Trend('read_ms', true)
 export const enterMs = new Trend('enter_ms', true)
 export const checkoutMs = new Trend('checkout_ms', true)
@@ -21,10 +19,8 @@ export const outcomes = new Counter('outcomes')
 export const trendStats = ['avg', 'min', 'med', 'p(95)', 'p(99)', 'max', 'count']
 export const random = (n) => Math.floor(Math.random() * n)
 export const pick = (list) => list[random(list.length)]
-// Les réserves 1 à 1000 servent à la conformité et aux tests ciblés.
 export const pickCard = () => cards[random(Math.min(CARD_POOL, cards.length))]
 
-/** Envoie une requête et note si son statut est attendu. Un refus métier attendu n'est pas une erreur. */
 export function call(method, path, { token, body, headers = {}, op, expected = [200], trend = readMs, timeout = '15s', tags = {} }) {
   const params = { headers: { ...headers }, timeout, tags: { op, ...tags }, responseCallback: http.expectedStatuses(...expected) }
   if (token) params.headers.Authorization = `Bearer ${token}`
@@ -45,7 +41,6 @@ export function enterCode(code, tags) {
   return call('POST', '/sessions', { body: { code }, headers: { 'X-Client-Key': clientKey() }, op: 'enter', expected: [201], trend: enterMs, tags })
 }
 
-/** Ouvre des sessions avant le test. Échoue tout de suite si l'app ne répond pas comme prévu. */
 export function openSessions(codes) {
   return codes.map((code, i) => {
     const response = http.post(`${BASE_URL}/sessions`, JSON.stringify({ code }), { headers: { 'Content-Type': 'application/json', 'X-Client-Key': `setup-${i}` }, tags: { op: 'setup' }, timeout: '60s' })
@@ -55,7 +50,6 @@ export function openSessions(codes) {
 }
 
 const KEYWORDS = ['moderne', 'Lampe', 'compacte', 'Chaise', 'ronde']
-/** Une lecture au hasard, dans les proportions d'une visite : surtout des listes. */
 export function browse(token, tags = {}, timeout = '15s') {
   const r = Math.random()
   const read = (op, path, withToken = true) => call('GET', path, { token: withToken ? token : undefined, op, tags, timeout })
@@ -70,7 +64,6 @@ export function browse(token, tags = {}, timeout = '15s') {
   return read('detail', `/products/${1 + random(12)}`)
 }
 
-/** Entrée de code, panier, achat, reçu. */
 export function purchase(code, tags = {}) {
   const session = enterCode(code, tags)
   if (session.status !== 201) return null
@@ -93,7 +86,6 @@ export function book(code, tags = {}) {
   call('POST', '/bookings', { token: session.json('token'), body: {}, op: 'booking', expected: [201, 409], trend: bookingMs, tags })
 }
 
-/** Attend l'instant commun donné par setup(), pour que les envois partent vraiment ensemble. */
 export function waitUntil(instant) {
   const delay = (instant - Date.now()) / 1000
   if (delay > 0) sleep(delay)

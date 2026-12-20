@@ -15,7 +15,6 @@ function expectBooking(booking, date) {
 
 test('réservation sans date, puis rejeu par la même session', async () => {
   const token = await openSession(codeFor('vouchers', 'bookings.without-date'));
-  // Une date null vaut une date absente.
   const booking = expectStatus(await book(token, { date: null }), 201);
   expectBooking(booking, null);
   assert.deepEqual(expectStatus(await book(token), 200), booking);
@@ -42,7 +41,6 @@ test('deux sessions du même bon en même temps : une seule réserve', async () 
   assert.notEqual(winner, -1, responses.map((response) => response.label).join('\n'));
   const loser = 1 - winner;
   expectError(responses[loser], 409, 'voucher_already_booked');
-  // Chacune garde sa réponse ensuite.
   assert.deepEqual(expectStatus(await book(tokens[winner]), 200), responses[winner].body);
   expectError(await book(tokens[loser]), 409, 'voucher_already_booked');
 });
@@ -71,10 +69,9 @@ test('plus aucun code chez le fournisseur', async () => {
   expectError(await book(token), 409, 'no_code_available');
 });
 
-test('un bon réservé ne rouvre pas de session', async () => {
+test('un bon rouvre une session tant qu\'il n\'est pas réservé, plus après', async () => {
   const code = codeFor('vouchers', 'bookings.reopen');
   const token = await openSession(code);
-  // Une session ouverte sans réserver ne consomme pas le bon.
   await openSession(code);
   expectStatus(await book(token), 201);
   expectError(await enterCode(code), 403, 'code_refused');

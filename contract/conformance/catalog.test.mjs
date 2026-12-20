@@ -4,7 +4,6 @@ import {
   api, expectError, expectStatus, fixtures, openSession, query, RESERVED_NAMES,
 } from './support.mjs';
 
-// Deux catalogues A et B, et un produit visible dans A mais pas dans B.
 const { cardA, cardB, onlyInA } = findCatalogPair();
 let tokenA;
 let tokenB;
@@ -34,8 +33,6 @@ const reservedIds = async (params) => {
   return page.items.map((item) => item.id);
 };
 
-// --- Catégories ---
-
 test('GET /categories : toutes les catégories, triées par id, en français par défaut', async () => {
   assert.ok(fixtures.categories.fr.length >= 2);
   assert.deepEqual(expectStatus(await api('GET', '/categories'), 200), { items: fixtures.categories.fr });
@@ -50,8 +47,6 @@ test('GET /categories?lang=en', async () => {
 test('GET /categories : langue inconnue', async () => {
   expectError(await api('GET', '/categories?lang=de'), 400, 'invalid_request');
 });
-
-// --- Liste ---
 
 test('la liste a la forme du contrat, prix en chaîne', async () => {
   const page = await listProducts(tokenA, { q: 'Conformité', sort: 'price', pageSize: '3', page: '4' });
@@ -142,8 +137,6 @@ test('un paramètre inconnu est ignoré, le plus grand prix permis est accepté'
   assert.deepEqual(await reservedIds({ sort: 'price', inconnu: '1', maxPrice: '9999999999.99', category: '1' }), [3, 5, 2, 1, 4, 6]);
 });
 
-// --- Visibilité par catalogue ---
-
 async function walkCatalog(token) {
   const items = [];
   for (let page = 1; ; page += 1) {
@@ -158,9 +151,8 @@ const cents = (amount) => {
   return BigInt(amount.replace('.', ''));
 };
 
-// A puis B, avec les mêmes URL : un cache dont la clé oublie le catalogue échoue ici.
 for (const [label, card, token] of [['A', cardA, () => tokenA], ['B', cardB, () => tokenB]]) {
-  test(`catalogue ${label} : parcours complet, ses produits et seulement les siens`, async () => {
+  test(`catalogue ${label} : parcours complet, ses produits et seulement les siens, même si l'autre catalogue a demandé les mêmes URL`, async () => {
     const { items, total } = await walkCatalog(token());
     const expectedTotal = fixtures.catalogTotals[card.catalogId];
     assert.equal(total, expectedTotal);
@@ -192,8 +184,6 @@ test('une session de bon voit les produits de son propre catalogue', async () =>
   assert.deepEqual(fixtures.visibleProductIds[catalogId].filter((id) => !ids.has(id)), []);
   assert.deepEqual(fixtures.hiddenProductIds[catalogId].filter((id) => ids.has(id)), []);
 });
-
-// --- Détail ---
 
 test('GET /products/{id} : élément de la liste plus la description', async () => {
   assert.deepEqual(expectStatus(await api('GET', '/products/7', { token: tokenA }), 200), {
