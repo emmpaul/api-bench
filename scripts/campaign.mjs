@@ -109,7 +109,7 @@ async function execute(app, entry, pass) {
     crashInfo.slowestOrderMs = +slowest
   }
   const tillStats = till ? (await query(`SELECT DISTINCT COUNT(*) OVER (), PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY elapsed_ms) OVER (), PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY elapsed_ms) OVER (),
-      MAX(elapsed_ms) OVER (), SUM(CASE error_number WHEN 1222 THEN 1 ELSE 0 END) OVER (), SUM(CASE error_number WHEN 1205 THEN 1 ELSE 0 END) OVER () FROM bench.till_sample WHERE run = '${id}'`))
+      MAX(elapsed_ms) OVER (), SUM(CASE outcome WHEN 'timeout' THEN 1 ELSE 0 END) OVER (), SUM(CASE outcome WHEN 'deadlock' THEN 1 ELSE 0 END) OVER () FROM bench.till_sample WHERE run = '${id}'`))
     .map(([debits, p50, p95, max, timeouts, deadlocks]) => ({ debits: +debits, p50: +p50, p95: +p95, max: +max, timeouts: +timeouts, deadlocks: +deadlocks }))[0] : undefined
   if (!existsSync(ROOT + out)) throw new Error(`k6 n'a rien écrit pour ${id} (code ${code}) :\n${log.slice(-2000)}`)
   const summary = JSON.parse(readFileSync(ROOT + out, 'utf8'))

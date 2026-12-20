@@ -10,7 +10,8 @@ INSERT bench.baseline SELECT (SELECT MAX(order_id) FROM legacy.orders), (SELECT 
 CREATE TABLE bench.charge (order_number varchar(20) NOT NULL, amount decimal(12,2) NOT NULL, status varchar(10) NOT NULL, charge_id varchar(64) NULL);
 CREATE TABLE bench.till_sample (
     sample_id int IDENTITY(1,1) PRIMARY KEY, run varchar(40) NOT NULL, started_at datetime2(3) NOT NULL,
-    elapsed_ms int NOT NULL, error_number int NULL
+    elapsed_ms int NOT NULL,
+    outcome varchar(10) NOT NULL CONSTRAINT ck_till_sample_outcome CHECK (outcome IN ('debited', 'timeout', 'deadlock', 'error'))
 );
 GO
 CREATE OR ALTER PROCEDURE bench.Reset
