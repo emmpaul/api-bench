@@ -33,8 +33,8 @@ CREATE TABLE app.open_order (
     session_id    bigint        NOT NULL,
     attempt_key   varchar(64)   NOT NULL,
     card_id       int           NOT NULL,
-    mode          varchar(4)    NOT NULL,   -- hold ou lock
-    status        varchar(10)   NOT NULL,   -- pending, confirmed, declined
+    mode          varchar(4)    NOT NULL CONSTRAINT ck_open_order_mode CHECK (mode IN ('hold', 'lock')),
+    status        varchar(10)   NOT NULL CONSTRAINT ck_open_order_status CHECK (status IN ('pending', 'confirmed', 'declined')),
     subtotal      decimal(12,2) NOT NULL,
     tax1_code     varchar(10)   NOT NULL, tax1_rate decimal(9,5) NOT NULL, tax1_amount decimal(12,2) NOT NULL,
     tax2_code     varchar(10)   NOT NULL, tax2_rate decimal(9,5) NOT NULL, tax2_amount decimal(12,2) NOT NULL,
@@ -95,7 +95,7 @@ CREATE TABLE app.card_code_read (
 );
 CREATE TABLE app.refresh_log (
     refresh_id  int IDENTITY(1,1) NOT NULL CONSTRAINT pk_refresh_log PRIMARY KEY,
-    source      varchar(20)  NOT NULL,      -- product, codes ou codes_full
+    source      varchar(20)  NOT NULL CONSTRAINT ck_refresh_log_source CHECK (source IN ('product', 'codes', 'codes_full')),
     started_at  datetime2(3) NOT NULL,
     finished_at datetime2(3) NOT NULL,
     cpu_ms      int          NOT NULL,
