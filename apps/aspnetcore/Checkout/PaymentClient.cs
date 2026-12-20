@@ -17,7 +17,6 @@ public sealed record ChargeResult(ChargeState State, string? ChargeId = null, de
     public static readonly ChargeResult NotNeeded = new(ChargeState.Approved);
 }
 
-/// <summary>Service de paiement. Le délai de 3 secondes est celui du HttpClient (voir Program.cs).</summary>
 public sealed class PaymentClient(HttpClient http)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerOptions.Web)

@@ -48,7 +48,7 @@ builder.Services.AddScoped<CatalogReader>();
 builder.Services.AddHttpClient<PaymentClient>((services, client) =>
 {
     client.BaseAddress = services.GetRequiredService<IOptions<PaymentOptions>>().Value.Url;
-    client.Timeout = TimeSpan.FromSeconds(3);
+    client.Timeout = PaymentOptions.CallTimeout;
 });
 if ((configuration.Get<CheckoutOptions>() ?? new CheckoutOptions()).Mode == CheckoutMode.Lock)
 {
