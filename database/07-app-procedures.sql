@@ -1,6 +1,3 @@
--- Procédures de la porte. Un refus métier est une valeur de « outcome », jamais une erreur SQL.
--- Jeton et numéro de commande sont déclarés plus longs que leur vraie taille : SQL Server coupe sans erreur
--- une valeur trop longue, et un jeton valide suivi de caractères en trop serait accepté.
 USE bench_core;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -17,7 +14,6 @@ BEGIN
     SET @hash = HASHBYTES('SHA2_256', @code);
     SET @on_date = ISNULL(@on_date, CAST(GETDATE() AS date));
 
-    -- L'essai est inscrit raté avant d'être compté : des essais simultanés ne passent pas tous sous la limite.
     INSERT app.code_attempt (client_key, code_hash, attempted_at, failed) VALUES (@client_key, @hash, @now, 1);
     SET @attempt_id = SCOPE_IDENTITY();
     IF (SELECT COUNT(*) FROM app.code_attempt WHERE client_key = @client_key AND attempted_at > DATEADD(second, -60, @now) AND failed = 1) > 10
@@ -28,7 +24,6 @@ BEGIN
         RETURN;
     END
 
-    -- MIN et COUNT ensemble : un seul passage suffit à trouver la vente et à voir un doublon.
     SELECT @matches = COUNT(*), @sale_id = MIN(sale_id), @kind = MIN(kind), @batch = MIN(batch_code)
     FROM app.sale_code WHERE sale_code = @code;
 
@@ -54,7 +49,6 @@ BEGIN
     END
 
     DECLARE @token varchar(64) = LOWER(CONVERT(varchar(64), CRYPT_GEN_RANDOM(32), 2));
-    -- L'expiration part de la fin de la recherche, qui peut durer des secondes en variante A.
     DECLARE @expires_at datetime2(3) = DATEADD(hour, 2, SYSUTCDATETIME());
     UPDATE app.code_attempt SET failed = 0 WHERE attempt_id = @attempt_id;
     INSERT app.session (token_hash, kind, sale_id, card_id, catalog_id, created_at, expires_at)
@@ -70,7 +64,6 @@ BEGIN
     DECLARE @session_id bigint, @kind char(1), @catalog_id int, @card_id int, @balance decimal(12,2);
     SELECT @session_id = session_id, @kind = kind, @catalog_id = catalog_id, @card_id = card_id
     FROM app.session WHERE token_hash = HASHBYTES('SHA2_256', @token) AND expires_at > SYSUTCDATETIME();
-    -- Toujours le solde vivant : la caisse a pu le changer depuis la dernière requête.
     IF @kind = 'C' SELECT @balance = balance FROM legacy.card WHERE card_id = @card_id;
     SELECT CASE WHEN @session_id IS NULL THEN 'unknown_session' ELSE 'ok' END AS outcome, @session_id AS session_id,
            CAST(CASE @kind WHEN 'C' THEN 'card' WHEN 'V' THEN 'voucher' END AS varchar(10)) AS kind,
@@ -110,7 +103,6 @@ BEGIN
     IF @session_id IS NULL BEGIN SET @outcome = 'unknown_session'; RETURN; END
     IF @kind <> 'C' BEGIN SET @outcome = 'wrong_kind'; RETURN; END
 
-    -- Les prix se lisent avant de verrouiller la carte : la vue peut être lente.
     DECLARE @lines TABLE (product_id int PRIMARY KEY, quantity int, unit_price decimal(12,2), line_total decimal(12,2));
     INSERT @lines (product_id, quantity, unit_price, line_total)
     SELECT c.product_id, c.quantity, p.price, p.price * c.quantity
@@ -118,7 +110,6 @@ BEGIN
     LEFT JOIN app.product p ON p.catalog_id = @catalog_id AND p.lang = N'fr' AND p.product_id = c.product_id
     WHERE c.session_id = @session_id;
 
-    -- Ce verrou sérialise les achats d'une même carte, donc aussi deux envois de la même tentative.
     SELECT @balance = balance FROM legacy.card WITH (UPDLOCK, ROWLOCK) WHERE card_id = @card_id AND status = 'A';
     IF @balance IS NULL BEGIN SET @outcome = 'unknown_session'; RETURN; END
 
@@ -133,7 +124,6 @@ BEGIN
     SELECT @subtotal = SUM(line_total) FROM @lines;
     SELECT @c1 = tax_code, @r1 = rate FROM app.tax_rate WHERE position = 1;
     SELECT @c2 = tax_code, @r2 = rate FROM app.tax_rate WHERE position = 2;
-    -- ROUND éloigne la demie de zéro. Un seul arrondi par taxe, sur le sous-total.
     SET @a1 = ROUND(@subtotal * @r1, 2);
     SET @a2 = ROUND(@subtotal * @r2, 2);
     SET @total = @subtotal + @a1 + @a2;
@@ -225,7 +215,6 @@ BEGIN
     SELECT @outcome AS outcome;
 END
 GO
--- Réserve les commandes ouvertes à l'appelant pour 15 s : deux processus de reprise ne prennent pas les mêmes.
 CREATE OR ALTER PROCEDURE app.ListOpenOrders @min_age_seconds int = 15, @max_rows int = 50
 AS
 BEGIN
@@ -242,7 +231,6 @@ CREATE OR ALTER PROCEDURE app.LockOrder @token varchar(200), @attempt_key varcha
 AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
-    -- Sans transaction de l'appelant, le verrou tomberait avant l'encaissement.
     IF @@TRANCOUNT = 0 THROW 50001, 'LockOrder exige une transaction ouverte.', 1;
     DECLARE @outcome varchar(20), @order_number varchar(20), @status varchar(10), @credit decimal(12,2);
     EXEC app.PlaceOrder @token, @attempt_key, 'lock', @outcome OUTPUT, @order_number OUTPUT, @status OUTPUT, @credit OUTPUT;
@@ -303,7 +291,6 @@ BEGIN
     ELSE IF @kind <> 'V' SET @outcome = 'wrong_kind';
     IF @outcome IS NULL
     BEGIN
-        -- Un doublon a pu apparaître depuis l'ouverture de la session : le code est recherché de nouveau.
         SELECT @code = r.sale_code, @supplier_id = b.supplier_id
         FROM legacy.sale_registry r LEFT JOIN legacy.batch b ON b.batch_code = r.batch_code WHERE r.sale_id = @sale_id;
         SELECT @matches = COUNT(*) FROM app.sale_code WHERE sale_code = @code;

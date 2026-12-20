@@ -9,7 +9,6 @@ export const CARD_POOL = Number(__ENV.CARD_POOL || 20000)
 const load = (name) => JSON.parse(open('../data/pool.json'))[name]
 export const cards = new SharedArray('cards', () => load('cards'))
 export const vouchers = new SharedArray('vouchers', () => load('vouchers'))
-// Les seuils regardent chaque étape à part : une moyenne sur tout le test cacherait la rupture.
 export const readMs = new Trend('read_ms', true)
 export const enterMs = new Trend('enter_ms', true)
 export const checkoutMs = new Trend('checkout_ms', true)
@@ -20,7 +19,6 @@ export const outcomes = new Counter('outcomes')
 export const trendStats = ['avg', 'min', 'med', 'p(95)', 'p(99)', 'max', 'count']
 export const random = (n) => Math.floor(Math.random() * n)
 export const pick = (list) => list[random(list.length)]
-// Les réserves 1 à 1000 servent à la conformité et aux tests ciblés.
 export const pickCard = () => cards[random(Math.min(CARD_POOL, cards.length))]
 
 export function call(method, path, { token, body, headers = {}, op, expected = [200], trend = readMs, timeout = '15s', tags = {} }) {

@@ -1,4 +1,3 @@
--- État initial et vérifications. Rien ici n'est visible des API.
 USE bench_core;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -36,7 +35,6 @@ BEGIN
     TRUNCATE TABLE app.booking;
     TRUNCATE TABLE bench.charge;
     TRUNCATE TABLE bench.till_sample;
-    -- Deux sessions toutes faites pour la conformité : une expirée, une dont le panier contient un produit retiré.
     DECLARE @expired varchar(64) = LOWER(CONVERT(varchar(64), CRYPT_GEN_RANDOM(32), 2)),
             @stale varchar(64) = LOWER(CONVERT(varchar(64), CRYPT_GEN_RANDOM(32), 2)), @now datetime2(3) = SYSUTCDATETIME();
     INSERT app.session (token_hash, kind, sale_id, card_id, catalog_id, created_at, expires_at)
@@ -48,8 +46,6 @@ BEGIN
     SELECT @expired AS expired_token, @stale AS stale_cart_token;
 END
 GO
--- Une rangée par règle violée. Aucun résultat : tout est juste.
--- @recovered = 1 exige aussi qu'aucune commande ne soit restée ouverte (à lancer après la reprise).
 CREATE OR ALTER PROCEDURE bench.CheckInvariants @recovered bit = 1
 AS
 BEGIN

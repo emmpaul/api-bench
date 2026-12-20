@@ -1,4 +1,3 @@
--- Variante C : les vues lisent des tables remplies par une tâche planifiée chaque minute. Rien n'est ajouté aux vieilles tables.
 USE bench_core;
 GO
 EXEC bench.DropVariant;

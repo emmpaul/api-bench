@@ -5,7 +5,6 @@ import { query, runSql } from './sql.mjs'
 
 const run = promisify(execFile)
 export const ROOT = new URL('../../', import.meta.url).pathname
-// Ports des conteneurs sur l'hôte. 5001 à 5007 restent aux serveurs de développement : on ne mesure jamais l'un pour l'autre.
 export const PORTS = { aspnetcore: 5011, abp: 5012, nestjs: 5013, adonisjs: 5014, django: 5015, rails: 5016, laravel: 5017 }
 export const PAYMENT_URL = 'http://localhost:5100'
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -72,7 +71,6 @@ export async function observeSql(planPrefix) {
     const after = await waits()
     const delta = [...after].map(([type, value]) => ({ type, ms: value.ms - (before.get(type)?.ms ?? 0), count: value.count - (before.get(type)?.count ?? 0) }))
     await runSql('EXEC sys.sp_query_store_flush_db')
-    // Les outils du banc (schéma bench, requêtes sys) ne comptent pas dans le temps des API.
     const rows = await query(`SELECT TOP 12 q.query_id, MIN(p.plan_id), SUM(s.count_executions), CAST(SUM(s.avg_duration * s.count_executions) / 1000 AS bigint),
         CAST(SUM(s.avg_cpu_time * s.count_executions) / 1000 AS bigint), CAST(MAX(s.max_duration) / 1000 AS bigint),
         CAST(SUM(SUM(s.avg_duration * s.count_executions)) OVER () / 1000 AS bigint), CAST(SUM(SUM(s.avg_cpu_time * s.count_executions)) OVER () / 1000 AS bigint),
@@ -108,7 +106,6 @@ export async function verify({ limitMs = 60_000 } = {}) {
   const charges = await (await fetch(`${PAYMENT_URL}/charges`)).json()
   await runSql('TRUNCATE TABLE bench.charge')
   for (let i = 0; i < charges.length; i += 500) {
-    // Une charge par ligne : sqlcmd coupe les lignes trop longues, au milieu du JSON.
     const json = `[${charges.slice(i, i + 500).map((charge) => JSON.stringify(charge)).join(',\n')}]`.replaceAll("'", "''")
     await runSql(`INSERT bench.charge SELECT orderNumber, amount, status, chargeId FROM OPENJSON(N'${json}') WITH (orderNumber varchar(20), amount decimal(12,2), status varchar(10), chargeId varchar(64))`)
   }

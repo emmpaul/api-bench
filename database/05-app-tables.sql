@@ -1,4 +1,3 @@
--- Tables d'état du portail. Elles nous appartiennent : contraintes et index y sont permis.
 USE bench_core;
 GO
 CREATE SEQUENCE app.order_seq AS int START WITH 1 CACHE 1000;

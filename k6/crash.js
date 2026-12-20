@@ -1,5 +1,3 @@
-// Achats pendant que l'app est tuée puis relancée (par scripts/campaign.mjs). Après une erreur réseau,
-// le client renvoie la MÊME clé de tentative, comme le ferait une page qui se recharge.
 import { attemptKey, call, cards, openSessions, random, summary, trendStats, checkoutMs } from './lib/common.js'
 import { Counter } from 'k6/metrics'
 import { sleep } from 'k6'
@@ -14,10 +12,8 @@ export const options = {
 }
 export const setup = () => ({ tokens: openSessions(cards.slice(100, 100 + 400).map((card) => card.code)) })
 export default function ({ tokens }) {
-  // Une session par achat : deux achats sur la même session se videraient le panier l'un à l'autre.
   const token = tokens[exec.scenario.iterationInTest % tokens.length]
   const key = attemptKey()
-  // L'app peut être morte à cet instant : sans panier enregistré, l'achat n'aurait rien à tester.
   const lines = [{ productId: 7, quantity: 5 + random(20) }]
   for (let attempt = 0; attempt < 8; attempt++) {
     if (call('PUT', '/cart', { token, body: { lines }, op: 'cart', expected: [200, 0] }).status === 200) break

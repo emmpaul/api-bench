@@ -1,4 +1,3 @@
-// Accès à SQL Server par sqlcmd, dans le conteneur : aucun pilote à installer sur l'hôte.
 import { spawn } from 'node:child_process'
 
 const CONTAINER = process.env.MSSQL_CONTAINER ?? 'api-bench-mssql-1'

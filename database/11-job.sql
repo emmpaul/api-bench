@@ -1,4 +1,3 @@
--- Tâche planifiée de la variante C, une fois par minute. Désactivée tant que la variante C n'est pas choisie.
 USE msdb;
 GO
 IF EXISTS (SELECT 1 FROM dbo.sysjobs WHERE name = N'bench_core refresh') EXEC dbo.sp_delete_job @job_name = N'bench_core refresh';

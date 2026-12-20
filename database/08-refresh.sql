@@ -1,4 +1,3 @@
--- Rafraîchissement de la variante C. N'écrit que les différences : les lecteurs ne sont pas bloqués longtemps.
 USE bench_core;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -8,7 +7,6 @@ AS
 BEGIN
     SET NOCOUNT, XACT_ABORT ON;
     DECLARE @start datetime2(3) = SYSUTCDATETIME(), @cpu int = (SELECT cpu_time FROM sys.dm_exec_requests WHERE session_id = @@SPID), @changed int;
-    -- Le prix se calcule une fois par produit, pas une fois par catalogue et par langue.
     SELECT product_id, legacy.fn_price(product_id) AS price INTO #price FROM legacy.product WHERE is_active = 'Y';
     SELECT cc.catalog_id, t.lang, p.product_id, t.name, t.description, p.category_id, p.region_id, s.name AS supplier, x.price
     INTO #new
@@ -35,8 +33,6 @@ BEGIN
     SELECT 'product', @start, SYSUTCDATETIME(), cpu_time - @cpu, @changed FROM sys.dm_exec_requests WHERE session_id = @@SPID;
 END
 GO
--- Les ventes et les cartes ne font que s'ajouter : seules les nouvelles sont copiées.
--- @full = 1 refait tout, pour rattraper un code corrigé ou supprimé à la main.
 CREATE OR ALTER PROCEDURE app.RefreshCodes @full bit = 0
 AS
 BEGIN

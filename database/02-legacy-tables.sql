@@ -1,16 +1,15 @@
--- Vieilles tables : clé primaire sur les grosses seulement, aucune clé étrangère, aucun index secondaire.
 USE bench_core;
 GO
 CREATE TABLE legacy.sale_registry (
     sale_id     int IDENTITY(1,1) NOT NULL CONSTRAINT pk_sale_registry PRIMARY KEY CLUSTERED,
-    sale_code   varchar(20)   NULL,      -- doublons possibles, rien ne l'empêche
-    kind        char(1)       NULL,      -- C carte, V bon
+    sale_code   varchar(20)   NULL,
+    kind        char(1)       NULL,
     batch_code  varchar(10)   NULL,
     store_code  char(6)       NULL,
     sold_at     datetime      NULL,
     valid_until datetime      NULL,
     amount      decimal(12,2) NULL,
-    status      char(1)       NULL,      -- A actif, U utilisé, X annulé
+    status      char(1)       NULL,
     pos_ref     varchar(30)   NULL,
     note        varchar(100)  NULL
 );
@@ -19,7 +18,7 @@ CREATE TABLE legacy.card (
     card_code   varchar(20)   NULL,
     batch_code  varchar(10)   NULL,
     balance     decimal(12,2) NULL,
-    status      char(1)       NULL,      -- A active, I inactive, X fermée
+    status      char(1)       NULL,
     issued_at   datetime      NULL,
     valid_until datetime      NULL,
     updated_at  datetime      NULL,
@@ -28,15 +27,15 @@ CREATE TABLE legacy.card (
 CREATE TABLE legacy.card_movement (
     movement_id int IDENTITY(1,1) NOT NULL CONSTRAINT pk_card_movement PRIMARY KEY CLUSTERED,
     card_id     int           NULL,
-    amount      decimal(12,2) NULL,      -- positif : débit ; négatif : remise du solde
-    source      varchar(5)    NULL,      -- WEB ou TILL
+    amount      decimal(12,2) NULL,
+    source      varchar(5)    NULL,
     reference   varchar(30)   NULL,
     created_at  datetime      NULL
 );
 CREATE TABLE legacy.batch (
     batch_code  varchar(10)   NULL,
     catalog_id  int           NULL,
-    supplier_id int           NULL,      -- fournisseur imposé pour les codes ; NULL : n'importe lequel
+    supplier_id int           NULL,
     label       varchar(50)   NULL
 );
 CREATE TABLE legacy.catalog_category (
@@ -55,7 +54,7 @@ CREATE TABLE legacy.region (
 CREATE TABLE legacy.supplier (
     supplier_id int NULL,
     name        nvarchar(100) NULL,
-    markup      decimal(5,2)  NULL       -- pourcentage ajouté au prix de base
+    markup      decimal(5,2)  NULL
 );
 CREATE TABLE legacy.product (
     product_id  int NOT NULL CONSTRAINT pk_product PRIMARY KEY CLUSTERED,
@@ -109,7 +108,7 @@ CREATE TABLE legacy.supplier_code (
     supplier_code_id int IDENTITY(1,1) NOT NULL CONSTRAINT pk_supplier_code PRIMARY KEY CLUSTERED,
     supplier_id      int          NULL,
     code             varchar(30)  NULL,
-    status           char(1)      NULL,  -- F libre, U remis
+    status           char(1)      NULL,
     booking_number   varchar(20)  NULL,
     assigned_at      datetime     NULL
 );

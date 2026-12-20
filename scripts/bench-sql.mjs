@@ -1,4 +1,3 @@
-// Mesure une variante sans API : node scripts/bench-sql.mjs a|b|c [secondes par palier]
 import { writeFileSync } from 'node:fs'
 import { runFile, runSql, query } from './lib/sql.mjs'
 

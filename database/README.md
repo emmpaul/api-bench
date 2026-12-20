@@ -12,4 +12,9 @@
 | `scripts/sql.sh variants/b.sql` | change de variante (`a`, `b`, `c`) sans toucher aux API |
 | `scripts/sql.sh -Q "EXEC bench.Reset"` | remet les données à l'état initial |
 | `scripts/sql.sh -Q "EXEC bench.CheckInvariants"` | une rangée par règle violée, aucune si tout est juste |
+| `scripts/sql.sh -Q "EXEC bench.CheckInvariants 1"` | les mêmes règles, et aucune commande restée ouverte ; à lancer après la reprise |
+| `node scripts/bench-sql.mjs a 3` | mesure la variante `a`, `b` ou `c` sans API, 3 s par palier |
+| `node scripts/freshness.mjs` | variante C : délai entre une écriture de l'ancien système et sa visibilité, environ une minute |
 | `node --test database/tests/` | droits, procédure legacy, règles et vérifications |
+
+Les raisons des choix sont dans `docs/adr/` : base pauvre (0001), verrous (0002), recherche des codes (0003), tables de lecture (0004), données fixes (0005), mesures (0006), remplacement de l'ancien système (0009).

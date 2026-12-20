@@ -1,5 +1,3 @@
--- Données fictives et reproductibles. Chaque valeur vient d'une empreinte de « graine:numéro » :
--- deux générations donnent les mêmes rangées. Les dates sont fixes pour la même raison.
 USE bench_core;
 GO
 SET NOCOUNT ON;
@@ -12,22 +10,18 @@ GO
 INSERT legacy.tax VALUES ('T1', 0.06000, 1), ('T2', 0.08875, 2);
 INSERT legacy.batch
 SELECT CONCAT('B', FORMAT(n, '000')), 1 + (n - 1) % 4, NULL, CONCAT('Lot ', n) FROM bench.numbers WHERE n <= 40;
--- Lot lié à un fournisseur qui n'a aucun code : seul moyen de vérifier le refus « plus de code ».
 INSERT legacy.batch VALUES ('B041', 1, 999, 'Lot sans code fournisseur');
 INSERT legacy.category
 SELECT n, CONCAT(N'Catégorie ', FORMAT(n, '00')), CONCAT(N'Category ', FORMAT(n, '00')) FROM bench.numbers WHERE n <= 40;
 INSERT legacy.region SELECT n, CONCAT(N'Région ', FORMAT(n, '00')) FROM bench.numbers WHERE n <= 12;
--- Le fournisseur 1 ne majore pas ses prix : il porte les produits à prix fixe des cas de calcul.
 INSERT legacy.supplier
 SELECT n, CASE WHEN n = 1 THEN N'Fournisseur Conformité' ELSE CONCAT(N'Fournisseur ', FORMAT(n, '000')) END, CASE WHEN n = 1 THEN 0 ELSE n % 16 END
 FROM bench.numbers WHERE n <= 200;
--- Quatre catalogues ; les catégories 1 et 2 sont visibles dans tous.
 INSERT legacy.catalog_category SELECT 1, n FROM bench.numbers WHERE n <= 40;
 INSERT legacy.catalog_category SELECT 2, n FROM bench.numbers WHERE n <= 20;
 INSERT legacy.catalog_category SELECT 3, n FROM bench.numbers WHERE n <= 2 OR n BETWEEN 21 AND 40;
 INSERT legacy.catalog_category SELECT 4, n FROM bench.numbers WHERE n = 2 OR (n <= 40 AND n % 2 = 1);
 GO
--- Produits 1 à 12 : noms et prix fixes, sans promotion (contract/pricing-cases.json et la suite de conformité).
 INSERT legacy.product
 SELECT v.id, 1, CASE WHEN v.id <= 6 THEN 1 ELSE 2 END, CASE WHEN v.id % 2 = 1 THEN 1 ELSE 2 END, v.fr, v.en,
        CONCAT(N'Description de conformité ', v.id), CONCAT(N'Compliance description ', v.id), v.price, 'Y', '2026-01-01'
@@ -68,7 +62,6 @@ JOIN (VALUES (0, N'bleue', N'Blue'), (1, N'verte', N'Green'), (2, N'pliante', N'
              (4, N'ronde', N'Round'), (5, N'moderne', N'Modern'), (6, N'ancienne', N'Antique'), (7, N'compacte', N'Compact')) w2(id, fr, en)
   ON w2.id = e % 8;
 
--- Promotions : 2 950 par produit (une sur trois est passée) et 50 par catégorie, jamais les catégories 1 et 2.
 WITH x AS (
     SELECT n, h = HASHBYTES('SHA2_256', CONCAT('api-bench-1:promotion:', n)) FROM bench.numbers WHERE n <= 3000
 )
@@ -81,7 +74,6 @@ SELECT n,
        CASE WHEN n % 3 = 0 THEN '2024-12-31' ELSE '2035-12-31' END
 FROM x;
 GO
--- Cartes : 500 000, dont une sur dix active avec un solde. Les 250 dernières reprennent le code d'une autre.
 WITH r AS (
     SELECT n, h = HASHBYTES('SHA2_256', CONCAT('api-bench-1:card:', n)),
            hc = HASHBYTES('SHA2_256', CONCAT('api-bench-1:card:', CASE WHEN n > 499750 THEN (n - 499750) * 10 ELSE n END))
@@ -97,11 +89,9 @@ SELECT 'C' + LEFT(CONVERT(varchar(64), hc, 2), 13), CONCAT('B', RIGHT(CONCAT('00
        '2026-01-01', 'carte fictive'
 FROM x ORDER BY n;
 GO
--- Cas fixes pour la conformité : quarante cartes à 50,00 et une carte qui expire le 30 juin 2027.
 UPDATE legacy.card SET balance = 50 WHERE card_id BETWEEN 100010 AND 100400 AND card_id % 10 = 0;
 UPDATE legacy.card SET valid_until = '2027-06-30' WHERE card_id = 100410;
 GO
--- Registre des ventes : 500 000 cartes, 5 440 000 bons, puis 60 000 bons en double (1 %).
 INSERT legacy.sale_registry WITH (TABLOCK) (sale_code, kind, batch_code, store_code, sold_at, valid_until, amount, status, pos_ref, note)
 SELECT card_code, 'C', batch_code, CONCAT('S', RIGHT(CONCAT('0000', card_id % 900), 5)), issued_at, valid_until, 100, 'A',
        CONCAT('POS-', card_id), 'vente fictive de carte'

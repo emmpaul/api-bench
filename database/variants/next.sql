@@ -1,6 +1,3 @@
--- Question 3 : l'ancien système est remplacé par un nouveau, aux tables différentes.
--- Seule la source des vues change ; ni les API ni les procédures ne bougent.
--- Le solde, les ventes et les commandes restent dans legacy : ce sont des écritures, pas des vues.
 USE bench_core;
 GO
 EXEC bench.DropVariant;

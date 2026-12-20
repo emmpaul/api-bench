@@ -85,7 +85,6 @@ out += table('API tuée pendant des paiements', ['App', 'Mode', 'Ouvertes à l\'
   [g.app, g.mode, format(g.of((r) => r.crash.openAfterKill)), format(g.of((r) => r.crash.downMs)), ...['confirmed', 'declined', 'pending'].map((result) => format(g.metric(`final_outcomes{result:${result}}`, 'count'))),
     format(g.of((r) => r.crash.slowestOrderMs)), verdict(g)]))
 
-// Question 5 : temps HTTP total contre temps passé dans SQL Server, mesuré par Query Store.
 out += table('Part de SQL Server dans le temps de réponse', ['App', 'Test', 'Variante', 'Requêtes HTTP', 'HTTP moyen', 'SQL moyen par requête', 'Part SQL %'],
   ['catalog', 'journey'].flatMap((test) => groups(test).filter(({ variant }) => variant === 'c').map((g) => {
     const refresh = (run) => run.sql.queries.filter(({ source }) => source.startsWith('app.Refresh')).reduce((sum, { totalMs }) => sum + totalMs, 0)

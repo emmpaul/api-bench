@@ -1,4 +1,3 @@
--- Vues de la porte. Ce fichier pose la variante A ; database/variants/ change leur source.
 USE bench_core;
 GO
 CREATE OR ALTER VIEW app.product AS
@@ -18,8 +17,6 @@ GO
 CREATE OR ALTER VIEW app.tax_rate AS
 SELECT CAST(tax_code AS nvarchar(10)) AS tax_code, rate, position FROM legacy.tax;
 GO
--- Vues internes : les procédures y cherchent un code. Les API n'y ont pas droit.
--- Elles ne donnent que l'identifiant : statut, validité et solde se lisent toujours dans la vraie table.
 CREATE OR ALTER VIEW app.sale_code AS
 SELECT sale_code, sale_id, kind, batch_code FROM legacy.sale_registry;
 GO

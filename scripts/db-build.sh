@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Génère bench_core au complet (environ 6 millions de rangées), puis pose la variante A.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 free_gb=$(df -g . | awk 'NR==2 {print $4}')

@@ -6,7 +6,7 @@ CREATE OR ALTER PROCEDURE bench.RunTill @run varchar(40), @seconds int, @cards i
 AS
 BEGIN
     SET NOCOUNT ON;
-    SET LOCK_TIMEOUT 5000;      -- une vraie caisse abandonne : le client attend devant
+    SET LOCK_TIMEOUT 5000;
     DECLARE @stop datetime2(3) = DATEADD(second, @seconds, SYSUTCDATETIME()), @start datetime2(7), @card_id int, @error int, @reference varchar(30);
     WHILE SYSUTCDATETIME() < @stop
     BEGIN

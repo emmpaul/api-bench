@@ -1,4 +1,3 @@
--- Variante B : les vues de A, plus des index ordinaires (ni filtrés, ni sur une vue) sur les vieilles tables.
 USE bench_core;
 GO
 EXEC bench.DropVariant;

@@ -1,8 +1,3 @@
-// Campagne de charge, en une commande :
-//   node scripts/campaign.mjs                         version courte, toutes les apps présentes
-//   node scripts/campaign.mjs --profile long          trois passages, durées longues
-//   node scripts/campaign.mjs --apps aspnetcore,rails --tests catalog,journey --variants c
-// Écrit results/runs.json (résumé versionné) ; le détail brut reste dans results/raw/.
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
@@ -29,7 +24,6 @@ const PLAN = [
   { test: 'smoke', script: 'smoke', writes: true },
   { test: 'ping', script: 'ping', env: { SECONDS: profile.pingStep } },
   ...(args.variants?.split(',') ?? ['a', 'b', 'c', 'd']).map((variant) => ({ test: 'catalog', script: 'catalog', variant, env: { SECONDS: profile.step } })),
-  // Sans le tri par prix : ce que A et B tiennent quand la fonction de prix ne s'exécute que sur la page affichée.
   ...['a', 'b'].filter((variant) => !args.variants || args.variants.split(',').includes(variant))
     .map((variant) => ({ test: 'catalog-noprice', script: 'catalog', variant, env: { SECONDS: profile.step, PRICE_SORT: 'off' } })),
   { test: 'journey', script: 'journey', writes: true, env: { SECONDS: profile.seconds } },
@@ -75,7 +69,6 @@ async function prepare(app, { mode = 'hold', variant = BASE, writes }) {
     state.app = wanted; state.warm = null; state.startupMs = startupMs
   }
   if (writes) await reset()
-  // Préchauffage : JIT, pools de connexions, plans d'exécution, pages en mémoire.
   if (state.warm !== `${wanted}/${file}`) {
     await k6('catalog', { BASE_URL: base(app), RATES: '20', SECONDS: 4 }, 'results/raw/warmup.json').done
     if (writes) { await k6('smoke', { BASE_URL: base(app), ITERATIONS: 10 }, 'results/raw/warmup.json').done; await verify(); await reset() }
@@ -135,7 +128,6 @@ function compact(metrics) {
 }
 
 for (let pass = 1; pass <= passes; pass++) {
-  // Ordre tourné d'un passage à l'autre : aucune app n'est toujours mesurée en premier.
   const order = apps.map((_, i) => apps[(i + pass - 1) % apps.length])
   if (pass % 2 === 0) order.reverse()
   for (const app of order) {
