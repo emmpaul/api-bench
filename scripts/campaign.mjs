@@ -17,7 +17,7 @@ const PROFILES = {
 const profile = PROFILES[args.profile]
 const apps = (args.apps?.split(',') ?? Object.keys(PORTS)).filter((app) => existsSync(`${ROOT}apps/${app}/compose.yaml`))
 const passes = Number(args.passes ?? profile.passes)
-const BASE = args.variants?.split(',')[0] ?? 'c'     // variante des tests qui ne comparent pas les variantes
+const DEFAULT_VARIANT = args.variants?.split(',')[0] ?? 'c'
 
 const VARIANTS = { a: { file: 'a', cache: 0 }, b: { file: 'b', cache: 0 }, c: { file: 'c', cache: 0 }, d: { file: 'a', cache: 60 } }
 const PLAN = [
@@ -59,7 +59,7 @@ function k6(script, env, out) {
   return { child, done }
 }
 
-async function prepare(app, { mode = 'hold', variant = BASE, writes }) {
+async function prepare(app, { mode = 'hold', variant = DEFAULT_VARIANT, writes }) {
   const { file, cache } = VARIANTS[variant]
   if (state.file !== file) { await runFile(`variants/${file}.sql`); state.file = file; state.warm = null }
   const wanted = `${app}/${mode}/${cache}`
@@ -78,7 +78,7 @@ async function prepare(app, { mode = 'hold', variant = BASE, writes }) {
 const base = (app) => `http://localhost:${PORTS[app]}`
 
 async function execute(app, entry, pass) {
-  const { test, script, mode = 'hold', variant = BASE, env = {}, writes, till, crash } = entry
+  const { test, script, mode = 'hold', variant = DEFAULT_VARIANT, env = {}, writes, till, crash } = entry
   const id = `${app}-${test}-${variant}-${mode}-${pass}`
   await prepare(app, { mode, variant, writes })
   const finishSql = await observeSql(id)
@@ -134,7 +134,7 @@ for (let pass = 1; pass <= passes; pass++) {
     for (const entry of PLAN) {
       try { await execute(app, entry, pass) } catch (error) {
         console.error(`ÉCHEC ${app} ${entry.test} : ${error.message}`)
-        runs.push({ campaign, app, test: entry.test, variant: entry.variant ?? BASE, mode: entry.mode ?? 'hold', pass, failed: error.message.slice(0, 500) })
+        runs.push({ campaign, app, test: entry.test, variant: entry.variant ?? DEFAULT_VARIANT, mode: entry.mode ?? 'hold', pass, failed: error.message.slice(0, 500) })
         writeFileSync(runsFile, JSON.stringify(runs, null, 1) + '\n')
         state.app = null
       }
