@@ -17,7 +17,6 @@ public sealed class OrderRecovery(IServiceScopeFactory scopes, ILogger<OrderReco
             }
             catch (Exception exception) when (exception is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
             {
-                // Une exception qui sort d'un BackgroundService arrête toute l'app.
                 logger.LogError(exception, "Reprise interrompue ; nouvel essai au prochain tour.");
             }
         }
@@ -36,7 +35,6 @@ public sealed class OrderRecovery(IServiceScopeFactory scopes, ILogger<OrderReco
                 : ChargeResult.NotNeeded;
             if (charge.State == ChargeState.Unreachable)
             {
-                // Les autres commandes échoueraient aussi : elles reviendront à un tour suivant.
                 return;
             }
 

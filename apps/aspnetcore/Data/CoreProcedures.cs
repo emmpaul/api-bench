@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AspNetCoreApi.Data;
 
-/// <summary>Les procédures de la porte SQL. Chaque valeur interpolée devient un paramètre.</summary>
 public sealed class CoreProcedures(AppDbContext db)
 {
     public Task<EnteredCode> EnterCodeAsync(string code, string clientKey, DateOnly? date, CancellationToken cancellationToken) =>
@@ -47,7 +46,6 @@ public sealed class CoreProcedures(AppDbContext db)
     public Task<BookedVoucher> BookVoucherAsync(string token, DateOnly? date, CancellationToken cancellationToken) =>
         SingleAsync<BookedVoucher>($"EXEC app.BookVoucher @token = {token}, @on_date = {date}", cancellationToken);
 
-    // Un EXEC ne se compose pas en SQL : EF Core refuse SingleAsync, il faut lire la liste puis en prendre l'élément.
     private async Task<T> SingleAsync<T>(FormattableString sql, CancellationToken cancellationToken = default) =>
         (await db.Database.SqlQuery<T>(sql).ToListAsync(cancellationToken)).Single();
 }

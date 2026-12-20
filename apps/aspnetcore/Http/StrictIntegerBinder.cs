@@ -3,10 +3,6 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace AspNetCoreApi.Http;
 
-/// <summary>
-/// Entiers de l'URL. Le convertisseur de MVC lit « category= » comme un paramètre absent et « 0x10 » comme 16 ;
-/// le contrat en fait des entrées invalides.
-/// </summary>
 public sealed class StrictIntegerBinder : IModelBinder
 {
     public Task BindModelAsync(ModelBindingContext context)

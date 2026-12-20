@@ -20,7 +20,6 @@ public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<
                 .Select(c => new CategoryItem(c.CategoryId, c.Name))
                 .ToListAsync(cancellationToken)));
 
-    // ProductQuery est un record : deux filtres égaux donnent la même clé, langue comprise.
     public Task<ProductPage> ListProductsAsync(int catalogId, ProductQuery query, CancellationToken cancellationToken) =>
         CachedAsync(("products", catalogId, query), () => LoadPageAsync(catalogId, query, cancellationToken));
 
@@ -57,12 +56,10 @@ public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<
 
         if (query.Q is { } text)
         {
-            // EF Core échappe lui-même %, _ et [ dans le motif LIKE.
             products = products.Where(p => p.Name.Contains(text));
         }
 
         var total = await products.CountAsync(cancellationToken);
-        // Calculé en long : la page peut aller jusqu'à 2147483647.
         var offset = (query.Page - 1L) * query.PageSize;
         if (offset >= total)
         {

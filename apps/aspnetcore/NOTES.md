@@ -54,6 +54,15 @@ Connus avant d'écrire le code ; les messages d'erreur n'ont pas été provoqué
 - Une exception qui sort d'un `BackgroundService` arrête l'app : la reprise les attrape et les note.
 - L'achat ignore l'annulation de la requête : un client qui raccroche n'interrompt pas une commande peut-être déjà encaissée. Vérifié dans les deux modes : une commande, un encaissement.
 
+## Raisons des choix dans le code
+
+- `ProductQuery` est un `record` : deux filtres égaux, langue comprise, donnent la même clé de cache.
+- Le décalage de pagination est calculé en `long`, car `page` va jusqu'à 2147483647.
+- `/products/{id}` n'a pas de contrainte `:int` : un identifiant mal formé doit donner `400`, pas `404`.
+- Une propriété non annulable d'une entrée est obligatoire : MVC ajoute lui-même la règle `Required`.
+- `PUT /cart` peut répondre `422` après l'enregistrement : un produit a pu être retiré entre l'écriture du panier et sa lecture.
+- `HttpClient` signale un délai dépassé par une `TaskCanceledException` qui contient une `TimeoutException`. Une annulation demandée n'a pas cette cause et n'est pas prise pour un paiement injoignable.
+
 ## Limites
 
 - `IMemoryCache` ne regroupe pas les lectures simultanées d'une même clé absente. `HybridCache` le fait, mais demande un paquet de plus. Le cache est borné à 5 000 entrées, parce que `q` est libre.

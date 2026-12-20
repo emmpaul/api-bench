@@ -26,12 +26,10 @@ builder.Services.AddControllers(options => options.ModelBinderProviders.Insert(0
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = context => ApiError.FromModelState(context.ModelState);
-        // Sinon une erreur sans corps (415) sort en ProblemDetails.
         options.SuppressMapClientErrors = true;
     })
     .AddJsonOptions(options =>
     {
-        // Les réglages web acceptent "2" pour un entier.
         options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
         options.JsonSerializerOptions.Converters.Add(new MoneyJsonConverter());
     });
@@ -44,7 +42,6 @@ builder.Services.AddAuthentication(SessionAuthenticationHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthenticationHandler.SchemeName, null);
 builder.Services.AddAuthorization();
 
-// Une entrée compte pour 1. Le plafond borne la mémoire : la recherche libre « q » peut donner une infinité de clés.
 builder.Services.AddMemoryCache(options => options.SizeLimit = 5_000);
 builder.Services.AddScoped<CatalogReader>();
 
@@ -77,7 +74,6 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 
         return context.Response.WriteAsJsonAsync(ApiError.Internal);
     },
-    // Une requête SQL annulée parce que le client a raccroché lève une SqlException, que le cadre prend pour une panne.
     SuppressDiagnosticsCallback = context => context.HttpContext.RequestAborted.IsCancellationRequested,
 });
 
@@ -89,7 +85,6 @@ app.UseStatusCodePages(context =>
         StatusCodes.Status404NotFound => (response.StatusCode, ApiError.NotFound),
         StatusCodes.Status405MethodNotAllowed => (response.StatusCode, ApiError.MethodNotAllowed),
         >= 500 => (response.StatusCode, ApiError.Internal),
-        // 415 et autres : pour le contrat, une entrée invalide donne toujours 400.
         _ => (StatusCodes.Status400BadRequest, ApiError.InvalidRequest),
     };
     response.StatusCode = status;

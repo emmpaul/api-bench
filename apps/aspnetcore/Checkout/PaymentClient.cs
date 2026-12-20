@@ -71,7 +71,6 @@ public sealed class PaymentClient(HttpClient http)
         };
     }
 
-    // HttpClient signale un délai dépassé par une TaskCanceledException ; une annulation demandée passe, elle.
     private static bool IsUnreachable(Exception exception) => exception
         is HttpRequestException
         or JsonException

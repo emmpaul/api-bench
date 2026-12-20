@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AspNetCoreApi.Controllers;
 
-// Name = "" : sans cela, MVC prendrait un paramètre inconnu « query=… » pour le préfixe de l'objet.
 [ApiController]
 public sealed class CatalogController(CatalogReader catalog) : ControllerBase
 {
@@ -20,7 +19,6 @@ public sealed class CatalogController(CatalogReader catalog) : ControllerBase
     public Task<ProductPage> ListProducts([FromQuery(Name = "")] ProductQuery query, CancellationToken cancellationToken) =>
         catalog.ListProductsAsync(HttpContext.GetSession().CatalogId, query, cancellationToken);
 
-    // Pas de contrainte {id:int} : un identifiant mal formé doit donner 400, pas 404.
     [Authorize]
     [HttpGet("/products/{id}")]
     public async Task<ActionResult<ProductDetail>> GetProduct(
