@@ -4,6 +4,8 @@ import {
   api, codeFor, enterCode, expectError, expectStatus, fixtures, newClientKey, newUnknownCode,
 } from './support.mjs';
 
+const SESSION_MINUTES = 120;
+const CLOCK_MARGIN_MINUTES = 2;
 const SESSION_KEYS = ['balance', 'expiresAt', 'kind', 'token'];
 
 test('une carte ouvre une session et montre son solde', async () => {
@@ -37,8 +39,7 @@ test('expiresAt est un instant ISO 8601 avec décalage, à la bonne heure', asyn
   const { expiresAt } = expectStatus(await enterCode(fixtures.cards[0].code), 201);
   assert.match(expiresAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
   const minutesLeft = (Date.parse(expiresAt) - Date.now()) / 60_000;
-  // Une session dure 120 minutes. Deux de marge : une erreur de fuseau se compte en heures.
-  assert.ok(minutesLeft > 118 && minutesLeft < 122, `${minutesLeft} minutes restantes, 120 attendues`);
+  assert.ok(Math.abs(minutesLeft - SESSION_MINUTES) < CLOCK_MARGIN_MINUTES, `${minutesLeft} minutes restantes, ${SESSION_MINUTES} attendues`);
 });
 
 test('la date demandée décide de la validité du code', async () => {
