@@ -1,0 +1,15 @@
+{
+  "apps/aspnetcore": 0,
+  "apps/abp": 114,
+  "apps/nestjs": 2,
+  "apps/adonisjs": 624,
+  "apps/django": 17,
+  "apps/rails": 219,
+  "apps/laravel": 684,
+  "contract": 0,
+  "database": 0,
+  "docker": 0,
+  "k6": 0,
+  "payment": 0,
+  "scripts": 2
+}
