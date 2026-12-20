@@ -22,7 +22,7 @@ builder.Services.AddOptions<PaymentOptions>().Bind(configuration).ValidateDataAn
 builder.Services.AddOptions<CheckoutOptions>().Bind(configuration).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<CatalogOptions>().Bind(configuration).ValidateDataAnnotations().ValidateOnStart();
 
-builder.Services.AddControllers(options => options.ModelBinderProviders.Insert(0, new StrictIntegerBinderProvider()))
+builder.Services.AddControllers(options => options.ModelBinderProviders.Insert(0, new StrictValueBinderProvider()))
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = context => ApiError.FromModelState(context.ModelState);

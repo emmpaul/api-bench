@@ -1,4 +1,3 @@
-using System.Globalization;
 using AspNetCoreApi.Configuration;
 using AspNetCoreApi.Contracts;
 using AspNetCoreApi.Data;
@@ -42,15 +41,13 @@ public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<
             products = products.Where(p => p.RegionId == region);
         }
 
-        if (query.MinPrice is not null)
+        if (query.MinPrice is { Amount: var minPrice })
         {
-            var minPrice = ParsePrice(query.MinPrice);
             products = products.Where(p => p.Price >= minPrice);
         }
 
-        if (query.MaxPrice is not null)
+        if (query.MaxPrice is { Amount: var maxPrice })
         {
-            var maxPrice = ParsePrice(query.MaxPrice);
             products = products.Where(p => p.Price <= maxPrice);
         }
 
@@ -80,9 +77,6 @@ public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<
             .ToListAsync(cancellationToken);
         return new ProductPage(items, query.Page, query.PageSize, total);
     }
-
-    private static decimal ParsePrice(string price) =>
-        decimal.Parse(price, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
 
     private Task<T> CachedAsync<T>(object key, Func<Task<T>> load)
     {

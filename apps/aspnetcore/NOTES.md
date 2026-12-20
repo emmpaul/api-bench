@@ -33,7 +33,7 @@
 - La forme d'erreur du contrat, à la place de `ProblemDetails` : réponse de validation, erreurs sans corps, erreurs non prévues.
 - `JsonNumberHandling.Strict` : les réglages web acceptent `"2"` pour un entier.
 - Un lecteur d'entiers pour l'URL : celui de MVC lit `category=` comme un paramètre absent et `0x10` comme 16.
-- Les prix de filtre lus en chaîne avec une expression régulière : le lecteur de décimaux de MVC accepte `1e2` et `1,50`.
+- Un type `Price` et son lecteur pour les prix de filtre : le lecteur de décimaux de MVC accepte `1e2` et `1,50`.
 - `ConvertEmptyStringToNull = false` sur les filtres en texte : sinon `q=` vaut un paramètre absent.
 - La recherche d'une ligne `null` dans `lines` : ni le JSON ni la validation ne la refusent.
 - `[FromQuery(Name = "")]` sur l'objet des filtres : sinon un paramètre inconnu qui porte le nom de l'argument (`query=...`) ferait ignorer tous les autres.
