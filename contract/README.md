@@ -85,6 +85,38 @@ Corps : `attemptKey` (8 à 64 caractères parmi `A-Za-z0-9_-`) et `paymentToken`
 
 Corps : `{"date"}` facultative (`AAAA-MM-JJ`). Réponse : `{"number", "supplierCode", "date"}`, `date` pouvant être `null`.
 
+## Suite de conformité
+
+```sh
+BASE_URL=http://localhost:5011 node --test contract/conformance/
+```
+
+| Variable | Rôle |
+| --- | --- |
+| `BASE_URL` | app à vérifier (`http://localhost:5011`) |
+| `PAYMENT_URL` | service de paiement vu de l'hôte (`http://localhost:5100`) |
+| `CHECKOUT_MODE` | `hold` (défaut) ou `lock`, comme dans l'app vérifiée |
+| `FIXTURES` | autre chemin vers `fixtures.json` |
+
+La suite dépense des soldes et des bons : `node scripts/fixtures.mjs` régénère `fixtures.json` avant chaque passage. Sa forme est dans `conformance/fixtures.example.json`.
+
+| Champ | Contenu |
+| --- | --- |
+| `cards` | cartes actives uniques, sur au moins deux catalogues ; jamais dépensées |
+| `fiftyCards` | cartes uniques de solde exactement 50.00, dépensées par la suite |
+| `emptyCards` | cartes uniques de solde 0.00 |
+| `datedCard` | carte valide à `validDate`, pas à `invalidDate` |
+| `vouchers` | bons libres, valides à `bookingDate` et pas à `bookingInvalidDate` |
+| `catalogVoucher` | bon libre et son catalogue, jamais réservé par la suite |
+| `usedVoucherCode` | bon déjà réservé : refusé comme un code inconnu |
+| `noCodeVoucherCode` | bon valide dont le fournisseur n'a plus de code libre |
+| `expiredToken` | jeton d'une session expirée |
+| `staleCartToken` | session de carte valide dont le panier contient un produit retiré depuis |
+| `catalogTotals` | nombre de produits visibles par catalogue, une seule langue |
+| `hiddenProductIds[c]` | produits visibles dans un autre catalogue, mais pas dans `c` |
+
+`node --test` lance les fichiers en parallèle : chaque test a donc ses propres codes. Pour un nouveau test, ajoute son nom à la liste de `conformance/support.mjs`.
+
 ## Porte SQL
 
 Les API se connectent à `bench_core` avec le compte restreint `bench_api`. Elles ne voient que le schéma `app`.
@@ -124,6 +156,14 @@ Service simulé, `PAYMENT_URL` (`http://payment:5100` dans compose, `http://loca
 - `POST /charges` `{"orderNumber", "amount": "12.07", "paymentToken"}` : `201 {"chargeId", "orderNumber", "amount", "status": "approved"}`, ou `402 {…, "status": "declined"}`. Idempotent par `orderNumber`.
 - `GET /charges/{orderNumber}` : `200` avec le même corps, ou `404`.
 - Jetons à issue forcée : `tok_ok`, `tok_declined`, `tok_timeout_charged` (encaissé, réponse jamais reçue), `tok_timeout_lost` (rien encaissé, réponse jamais reçue). Tout autre jeton suit les taux réglés.
+
+Réglages du service, par variable d'environnement, puis à chaud par `PUT /config` :
+
+| Réglage | Effet |
+| --- | --- |
+| `LATENCY_MS` | latence de `POST /charges`, en millisecondes (300) |
+| `DECLINE_RATE` | part des paiements refusés (0.02) |
+| `TIMEOUT_RATE` | part des délais dépassés (0.01), moitié encaissés, moitié perdus |
 
 Délai côté app : **3 secondes**. Une erreur réseau se traite comme un délai dépassé. Si `credit_amount` vaut 0, l'app n'appelle pas le paiement.
 

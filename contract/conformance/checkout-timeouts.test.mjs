@@ -8,11 +8,10 @@ import {
 
 const RECOVERY_DEADLINE_MS = 40_000;
 
-// L'app abandonne après 3 s ; le service de paiement, lui, retient sa réponse 10 s.
 function expectGaveUpAfterThreeSeconds(response) {
   assert.ok(
     response.elapsedMs >= 2_800 && response.elapsedMs < 6_000,
-    `réponse en ${Math.round(response.elapsedMs)} ms, environ 3000 attendues`,
+    `réponse en ${Math.round(response.elapsedMs)} ms, environ 3000 attendues : l'app abandonne avant les 10 s du service de paiement`,
   );
 }
 
@@ -44,7 +43,6 @@ test('délai dépassé et rien encaissé, mode hold : 202, puis la reprise refus
   expectGaveUpAfterThreeSeconds(response);
   assert.deepEqual(pending, { number: pending.number, status: 'pending', ...OVER_FIFTY.order });
 
-  // Tant que l'issue est inconnue : même réponse au rejeu, solde retenu.
   assert.deepEqual(expectStatus(await checkout(token, 'tok_timeout_lost', attemptKey), 202), pending);
   assert.equal(await balanceOf(code), '0.00');
 

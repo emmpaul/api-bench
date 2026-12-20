@@ -151,9 +151,8 @@ const cents = (amount) => {
   return BigInt(amount.replace('.', ''));
 };
 
-// A puis B, avec les mêmes URL : un cache dont la clé oublie le catalogue échoue ici.
 for (const [label, card, token] of [['A', cardA, () => tokenA], ['B', cardB, () => tokenB]]) {
-  test(`catalogue ${label} : parcours complet, ses produits et seulement les siens`, async () => {
+  test(`catalogue ${label} : parcours complet, ses produits et seulement les siens, même si l'autre catalogue a demandé les mêmes URL`, async () => {
     const { items, total } = await walkCatalog(token());
     const expectedTotal = fixtures.catalogTotals[card.catalogId];
     assert.equal(total, expectedTotal);

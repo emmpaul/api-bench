@@ -9,11 +9,9 @@ before(async () => {
   pricingToken = await openSession(codeFor('emptyCards', 'cart.pricing'));
 });
 
-// Solde à zéro : tout le total passe au crédit. Les lignes sont envoyées à l'envers,
-// la réponse doit les trier par productId.
 assert.equal(pricingCases.length, 13);
 for (const pricing of pricingCases) {
-  test(`PUT /cart, ${pricing.name}`, async () => {
+  test(`PUT /cart, lignes rendues par productId et total au crédit si le solde est nul : ${pricing.name}`, async () => {
     const sent = pricing.lines.map((line) => [line.productId, line.quantity]).reverse();
     assert.deepEqual(expectStatus(await putCart(pricingToken, sent), 200), {
       lines: pricing.lines.map((line) => ({
@@ -91,7 +89,7 @@ test('PUT /cart : entrées invalides', async () => {
   }
 });
 
-test('PUT /cart : produit inconnu ou hors catalogue', async () => {
+test('PUT /cart : produit inconnu ou hors catalogue, même avec les cinquante lignes permises', async () => {
   const card = fixtures.cards.find(({ catalogId }) => fixtures.hiddenProductIds[catalogId].length > 0);
   const token = await openSession(card.code);
   expectError(await putCart(token, [[1, 1], [2147483647, 1]]), 422, 'product_unavailable');
@@ -100,7 +98,6 @@ test('PUT /cart : produit inconnu ou hors catalogue', async () => {
     422,
     'product_unavailable',
   );
-  // Cinquante lignes passent la validation : le refus vient des produits, pas du nombre.
   const fiftyLines = Array.from({ length: 50 }, (_, i) => [2_000_000_001 + i, 1]);
   expectError(await putCart(token, fiftyLines), 422, 'product_unavailable');
 });

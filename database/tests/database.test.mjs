@@ -69,8 +69,7 @@ test('hold : le solde baisse, revient si la commande est rendue, et la tentative
   const { token } = await enter(code)
   await runSql(`EXEC app.SaveCart '${token}', N'[{"productId":7,"quantity":3}]'`, asApi)
   const [[outcome, number, status, credit]] = await query(`EXEC app.HoldOrder '${token}', 'attempt-1'`, asApi)
-  // 60.00 + 3.60 + 5.33 (5.325 arrondi) = 68.93 ; moins 50.00 = 18.93
-  assert.deepEqual([outcome, status, credit], ['held', 'pending', '18.93'])
+  assert.deepEqual([outcome, status, credit], ['held', 'pending', '18.93'], '60.00 + 3.60 + 5.33 (5.325 arrondi) − 50.00')
   assert.equal(await balanceOf(id), '.00')
   assert.deepEqual(await query(`EXEC app.HoldOrder '${token}', 'attempt-1'`, asApi), [['replay', number, 'pending', '18.93']])
   assert.deepEqual(await query(`EXEC app.ConfirmOrder '${number}', 'ch', 18.92`, asApi), [['amount_mismatch']])
@@ -95,8 +94,7 @@ test('lock : débite et confirme dans la transaction de l\'appelant', async () =
   await runSql(`DECLARE @t TABLE (o varchar(20), n varchar(20), s varchar(10), c decimal(12,2)); BEGIN TRAN;
     INSERT @t EXEC app.LockOrder '${token}', 'attempt-1'; DECLARE @n varchar(20) = (SELECT n FROM @t);
     EXEC app.FinishLockedOrder @n, 1; COMMIT;`, asApi)
-  // 4.00 + 0.24 + 0.36 (0.355 arrondi) = 4.60
-  assert.equal(await balanceOf(id), '45.40')
+  assert.equal(await balanceOf(id), '45.40', '50.00 − (4.00 + 0.24 + 0.36, 0.355 arrondi)')
 })
 test('vingt réservations simultanées du même bon : une seule réussit', async () => {
   const [[code]] = await query('SELECT sale_code FROM bench.voucher_pool WHERE n = 900')

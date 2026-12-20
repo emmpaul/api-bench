@@ -1,28 +1,3 @@
-// Outils communs de la suite de conformité.
-//
-//   BASE_URL=http://localhost:5011 node --test contract/conformance/
-//
-// Variables :
-//   BASE_URL       app à vérifier (http://localhost:5011)
-//   PAYMENT_URL    service de paiement simulé, vu de l'hôte (http://localhost:5100)
-//   CHECKOUT_MODE  hold (défaut) ou lock, comme dans l'app vérifiée
-//   FIXTURES       autre chemin vers fixtures.json
-//
-// fixtures.json est généré par le script de base ; sa forme est dans fixtures.example.json :
-//   cards                 cartes actives uniques, sur au moins deux catalogues ; jamais dépensées
-//   fiftyCards            cartes uniques de solde exactement 50.00, dépensées par la suite
-//   emptyCards            cartes uniques de solde 0.00
-//   datedCard             carte valide à validDate, pas à invalidDate
-//   vouchers              bons libres, valides à bookingDate et pas à bookingInvalidDate
-//   catalogVoucher        bon libre et son catalogue, jamais réservé par la suite
-//   usedVoucherCode       bon déjà réservé : refusé comme un code inconnu
-//   noCodeVoucherCode     bon valide dont le fournisseur n'a plus de code libre
-//   expiredToken          jeton d'une session expirée
-//   staleCartToken        session carte valide dont le panier contient un produit retiré depuis
-//   catalogTotals         nombre de produits visibles par catalogue, une seule langue
-//   hiddenProductIds[c]   produits visibles dans un autre catalogue, mais pas dans c
-//
-// La suite dépense des soldes et des bons : régénérer fixtures.json avant chaque passage.
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -55,8 +30,6 @@ export const RESERVED_NAMES = {
   12: 'Conformité Kiwi',
 };
 
-// Attribution des codes : chaque test a les siens, dans tous les fichiers, parce que
-// `node --test` lance les fichiers en parallèle. Pour un nouveau test, ajouter son nom ici.
 const USES = {
   fiftyCards: [
     'sessions.success-not-counted',
