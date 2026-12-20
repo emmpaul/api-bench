@@ -1,4 +1,3 @@
--- Base partagée, identique pour toutes les apps. Détruite et recréée à chaque génération.
 USE master;
 GO
 EXEC sp_configure 'show advanced options', 1; RECONFIGURE;

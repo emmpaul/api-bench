@@ -29,7 +29,6 @@ public sealed class HoldCheckout(CoreProcedures procedures, PaymentClient paymen
         return new PlacedOrder(PlacedOrder.Placed, orderNumber);
     }
 
-    /// <summary>Confirme une commande encaissée, rend le solde des autres.</summary>
     public static async Task SettleAsync(CoreProcedures procedures, string orderNumber, ChargeResult charge)
     {
         var outcome = charge.State == ChargeState.Approved

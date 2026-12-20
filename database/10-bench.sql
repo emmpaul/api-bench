@@ -3,21 +3,17 @@ USE bench_core;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
--- Soldes de départ, pour prouver que chaque baisse a son débit.
 SELECT card_id, balance INTO bench.card_baseline FROM legacy.card;
 ALTER TABLE bench.card_baseline ALTER COLUMN card_id int NOT NULL;
 ALTER TABLE bench.card_baseline ADD CONSTRAINT pk_card_baseline PRIMARY KEY (card_id);
 CREATE TABLE bench.baseline (max_order_id int, max_order_line_id int);
 INSERT bench.baseline SELECT (SELECT MAX(order_id) FROM legacy.orders), (SELECT MAX(order_line_id) FROM legacy.order_line);
--- Encaissements exportés du service de paiement avant chaque vérification.
 CREATE TABLE bench.charge (order_number varchar(20) NOT NULL, amount decimal(12,2) NOT NULL, status varchar(10) NOT NULL, charge_id varchar(64) NULL);
--- Une rangée par débit tenté par la caisse simulée.
 CREATE TABLE bench.till_sample (
     sample_id int IDENTITY(1,1) PRIMARY KEY, run varchar(40) NOT NULL, started_at datetime2(3) NOT NULL,
     elapsed_ms int NOT NULL, error_number int NULL
 );
 GO
--- Remet les données à l'état initial sans régénérer les grosses tables.
 CREATE OR ALTER PROCEDURE bench.Reset
 AS
 BEGIN

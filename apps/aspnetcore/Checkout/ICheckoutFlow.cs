@@ -1,6 +1,5 @@
 namespace AspNetCoreApi.Checkout;
 
-/// <summary>Issue d'un envoi : un refus, ou une commande dont le reçu donne le statut.</summary>
 public sealed record PlacedOrder(string Outcome, string? OrderNumber)
 {
     public const string Placed = "placed";

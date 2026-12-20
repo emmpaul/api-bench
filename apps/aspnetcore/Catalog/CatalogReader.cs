@@ -8,7 +8,6 @@ using Microsoft.Extensions.Options;
 
 namespace AspNetCoreApi.Catalog;
 
-/// <summary>Lecture du catalogue, derrière le cache mémoire quand CATALOG_CACHE_SECONDS est positif.</summary>
 public sealed class CatalogReader(AppDbContext db, IMemoryCache cache, IOptions<CatalogOptions> options)
 {
     private readonly TimeSpan _lifetime = TimeSpan.FromSeconds(options.Value.CacheSeconds);

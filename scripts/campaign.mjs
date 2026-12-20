@@ -24,7 +24,6 @@ const apps = (args.apps?.split(',') ?? Object.keys(PORTS)).filter((app) => exist
 const passes = Number(args.passes ?? profile.passes)
 const BASE = args.variants?.split(',')[0] ?? 'c'     // variante des tests qui ne comparent pas les variantes
 
-// D = les vues de A, plus le cache du framework.
 const VARIANTS = { a: { file: 'a', cache: 0 }, b: { file: 'b', cache: 0 }, c: { file: 'c', cache: 0 }, d: { file: 'a', cache: 60 } }
 const PLAN = [
   { test: 'smoke', script: 'smoke', writes: true },
@@ -66,7 +65,6 @@ function k6(script, env, out) {
   return { child, done }
 }
 
-/** Amène l'app et la base dans la configuration du test, sans redémarrage inutile. */
 async function prepare(app, { mode = 'hold', variant = BASE, writes }) {
   const { file, cache } = VARIANTS[variant]
   if (state.file !== file) { await runFile(`variants/${file}.sql`); state.file = file; state.warm = null }
@@ -130,7 +128,6 @@ async function execute(app, entry, pass) {
   console.log(`${new Date().toTimeString().slice(0, 8)} ${id} : ${Math.round(durationMs / 1000)} s, k6 ${code}${violated}`)
 }
 
-/** Garde les valeurs utiles du résumé de k6, arrondies. */
 function compact(metrics) {
   const keep = /^(read_ms|enter_ms|checkout_ms|booking_ms|guess_ms|unexpected_errors|outcomes|final_outcomes|http_reqs|iterations|dropped_iterations|iteration_duration)/
   return Object.fromEntries(Object.entries(metrics).filter(([name]) => keep.test(name)).map(([name, metric]) =>

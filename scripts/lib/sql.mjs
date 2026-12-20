@@ -7,7 +7,6 @@ const ACCOUNTS = {
   bench_api: process.env.CORE_DB_PASSWORD ?? 'ApiBench_Api1',
 }
 
-/** Exécute un lot T-SQL. Rejette avec le message de SQL Server si le lot échoue. */
 export function runSql(sql, { user = 'sa', database = 'bench_core', discard = false } = {}) {
   const args = ['exec', '-i', CONTAINER, '/opt/mssql-tools18/bin/sqlcmd', '-C', '-S', 'localhost', '-U', user, '-P', ACCOUNTS[user],
     '-d', database, '-I', '-b', '-h', '-1', '-W', '-s', '\t', '-w', '65535', ...(discard ? ['-o', '/dev/null'] : [])]
@@ -22,11 +21,9 @@ export function runSql(sql, { user = 'sa', database = 'bench_core', discard = fa
   })
 }
 
-/** Rangées d'une requête, chaque valeur en chaîne. */
 export async function query(sql, options) {
   const out = await runSql(sql, options)
   return out.split('\n').filter((line) => line.trim() !== '').map((line) => line.split('\t').map((value) => value.trim()))
 }
 
-/** Joue un fichier de database/ (chemin relatif à ce dossier). */
 export const runFile = (file) => runSql(`:r /database/${file}`)

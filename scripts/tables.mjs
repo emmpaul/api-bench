@@ -1,5 +1,3 @@
-// Tableaux du rapport, tirés des fichiers de results/ : node scripts/tables.mjs [runs.json]
-// Écrit results/TABLES.md. Chaque valeur est la médiane des passages ; rien n'est saisi à la main.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const ROOT = new URL('../results/', import.meta.url)
@@ -18,7 +16,6 @@ const ms = (value) => format(value, value !== null && value < 10 ? 1 : 0)
 const table = (title, head, rows, note) => rows.length === 0 ? '' :
   `## ${title}\n\n${note ? `${note}\n\n` : ''}| ${head.join(' | ')} |\n|${head.map((_, i) => (i === 0 ? ' --- ' : ' ---: ')).join('|')}|\n${rows.map((row) => `| ${row.join(' | ')} |`).join('\n')}\n\n`
 
-/** Regroupe les passages d'une même configuration. */
 function groups(test) {
   const map = new Map()
   for (const run of ok.filter((r) => r.test === test)) {
@@ -48,7 +45,6 @@ out += table('Variantes A, B, C sans API', ['Charge', 'Clients', 'A p50', 'A app
     [workload, clients, ...['a', 'b', 'c'].flatMap((variant) => { const c = cell(variant, workload, clients); return c ? [c.p50Ms === 0 ? '< 4' : ms(c.p50Ms), format(c.callsPerSecond, 1)] : ['·', '·'] })])),
   'L\'horloge du serveur émulé avance par pas d\'environ 4 ms : sous ce seuil, lire plutôt les appels par seconde.')
 
-// Un palier n'est retenu que si k6 l'a vraiment joué, sans itération abandonnée en nombre.
 const stageRows = (test) => groups(test).flatMap((group) => stagesOf(group).map((rate) => {
   const tag = `{stage:r${rate}}`
   const count = group.metric(`read_ms${tag}`, 'count')

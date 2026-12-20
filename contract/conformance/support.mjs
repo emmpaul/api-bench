@@ -40,7 +40,6 @@ export const pricingCases = JSON.parse(
   readFileSync(new URL('../pricing-cases.json', import.meta.url), 'utf8'),
 ).cases;
 
-// Noms français des produits réservés.
 export const RESERVED_NAMES = {
   1: 'Conformité Figue',
   2: 'Conformité Amande',
@@ -117,8 +116,6 @@ export function codeFor(pool, use) {
   return code;
 }
 
-// --- HTTP ---
-
 export async function api(method, path, { token, headers = {}, body, rawBody } = {}) {
   const allHeaders = { Accept: 'application/json', ...headers };
   if (token !== undefined) allHeaders.Authorization = `Bearer ${token}`;
@@ -157,8 +154,6 @@ export function query(params) {
   return new URLSearchParams(params).toString();
 }
 
-// --- Sessions ---
-
 export const newClientKey = () => `conf-${randomUUID()}`;
 export const newUnknownCode = () => `UNKNOWN-${randomBytes(10).toString('hex')}`;
 export const newAttemptKey = () => randomUUID();
@@ -174,8 +169,6 @@ export async function openSession(code) {
 export async function balanceOf(code) {
   return expectStatus(await enterCode(code), 201).balance;
 }
-
-// --- Panier et commande ---
 
 export function putCart(token, lines) {
   return api('PUT', '/cart', {
@@ -195,7 +188,6 @@ export function taxes(tax1, tax2) {
   ];
 }
 
-// Panier de 4 × 1 : 99.99 de sous-total, 114.86 avec les taxes ; dépasse une carte de 50.00.
 export const OVER_FIFTY = {
   cart: [[4, 1]],
   order: {
@@ -212,8 +204,6 @@ export function expectOrderNumber(number) {
   assert.equal(typeof number, 'string');
   assert.match(number, /^\S{1,20}$/);
 }
-
-// --- Service de paiement ---
 
 export async function findCharge(orderNumber) {
   const response = await fetch(`${PAYMENT_URL}/charges/${encodeURIComponent(orderNumber)}`, {

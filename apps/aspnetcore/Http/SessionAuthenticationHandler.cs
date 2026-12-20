@@ -9,7 +9,6 @@ using Microsoft.Extensions.Options;
 
 namespace AspNetCoreApi.Http;
 
-/// <summary>Session de la requête, telle que la base l'a donnée au moment de vérifier le jeton.</summary>
 public sealed record CurrentSession(string Token, int CatalogId, decimal Balance);
 
 /// <summary>

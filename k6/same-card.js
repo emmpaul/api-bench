@@ -1,4 +1,3 @@
-// Cinquante achats simultanés sur la même carte. Le solde n'en couvre qu'une partie, le reste passe au paiement.
 import { attemptKey, call, cards, checkout, openSessions, summary, trendStats, waitUntil } from './lib/common.js'
 
 const clients = Number(__ENV.CLIENTS || 50)

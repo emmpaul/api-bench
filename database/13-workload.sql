@@ -1,4 +1,3 @@
--- Mesure des variantes sans API : chaque appel est chronométré dans le serveur.
 USE bench_core;
 GO
 SET QUOTED_IDENTIFIER ON;

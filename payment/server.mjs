@@ -32,7 +32,6 @@ class InvalidRequest extends Error {}
 export function createPaymentServer(initialConfig) {
   let config = mergeConfig({ latencyMs: 300, declineRate: 0.02, timeoutRate: 0.01 }, initialConfig);
 
-  // orderNumber -> { chargeId, orderNumber, amount, status }
   const charges = new Map();
   // Demandes perdues : rien n'est encaissé, GET /charges/{n} répond 404.
   const lost = new Set();
@@ -212,7 +211,6 @@ function drained(res) {
 
 function respondLater(res, delayMs, status, body) {
   const timer = setTimeout(() => sendJson(res, status, body), delayMs);
-  // L'app abandonne après 3 s : inutile de garder la minuterie d'une connexion fermée.
   res.once('close', () => clearTimeout(timer));
 }
 

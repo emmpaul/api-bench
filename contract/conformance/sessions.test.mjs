@@ -111,7 +111,6 @@ test('dix essais ratés par client, puis 429, même avec un bon code', async () 
   expectLimited(await enterCode(newUnknownCode(), { clientKey }));
   const { code } = fixtures.cards[2];
   expectLimited(await enterCode(code, { clientKey }));
-  // Un autre client n'est pas touché.
   expectStatus(await enterCode(code), 201);
 });
 

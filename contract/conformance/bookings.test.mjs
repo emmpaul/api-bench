@@ -42,7 +42,6 @@ test('deux sessions du même bon en même temps : une seule réserve', async () 
   assert.notEqual(winner, -1, responses.map((response) => response.label).join('\n'));
   const loser = 1 - winner;
   expectError(responses[loser], 409, 'voucher_already_booked');
-  // Chacune garde sa réponse ensuite.
   assert.deepEqual(expectStatus(await book(tokens[winner]), 200), responses[winner].body);
   expectError(await book(tokens[loser]), 409, 'voucher_already_booked');
 });

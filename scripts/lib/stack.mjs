@@ -1,4 +1,3 @@
-// Conteneurs, mesures système et état de SQL Server autour d'un test.
 import { spawn, execFile } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { promisify } from 'node:util'
@@ -18,7 +17,6 @@ export async function freeGigabytes() {
   return Number(stdout.trim().split('\n').at(-1).split(/\s+/)[3])
 }
 
-/** Lance une app seule dans la configuration voulue et attend qu'elle réponde. Retourne son temps de démarrage. */
 export async function startApp(app, { mode = 'hold', cache = 0, build = false } = {}) {
   if ((await freeGigabytes()) < 8) throw new Error('Moins de 8 Go libres : arrêt.')
   for (const running of Object.keys(PORTS)) {
@@ -33,7 +31,7 @@ export async function startApp(app, { mode = 'hold', cache = 0, build = false } 
 export async function waitForApp(app, limitMs = 90_000) {
   const limit = Date.now() + limitMs
   while (Date.now() < limit) {
-    try { if ((await fetch(`http://localhost:${PORTS[app]}/ping`, { signal: AbortSignal.timeout(1000) })).ok) return } catch { /* pas encore prête */ }
+    try { if ((await fetch(`http://localhost:${PORTS[app]}/ping`, { signal: AbortSignal.timeout(1000) })).ok) return } catch { }
     await sleep(100)
   }
   throw new Error(`${app} ne répond pas après ${limitMs / 1000} s`)
@@ -42,7 +40,6 @@ export const stopApp = (app) => compose(app, ['stop', '-t', '5', app])
 export const killApp = (app) => compose(app, ['kill', app])
 export const reviveApp = (app) => compose(app, ['start', app])
 
-/** Échantillonne processeur et mémoire des conteneurs et d'un processus de l'hôte (k6). */
 export function sampleUsage(app, pid) {
   const usage = {}
   const add = (name, cpu, mb) => { const u = (usage[name] ??= { cpu: [], mb: [] }); u.cpu.push(cpu); if (mb) u.mb.push(mb) }
@@ -68,7 +65,6 @@ const waits = async () => new Map((await query(`SELECT wait_type, wait_time_ms, 
   UNION ALL SELECT 'DEADLOCKS', cntr_value, 0 FROM sys.dm_os_performance_counters WHERE counter_name LIKE 'Number of Deadlocks%' AND instance_name LIKE '[_]Total%'`))
   .map(([type, ms, count]) => [type, { ms: +ms, count: +count }]))
 
-/** Vide le Query Store et note les attentes ; la fonction retournée donne ce qui a changé. */
 export async function observeSql(planPrefix) {
   await runSql('ALTER DATABASE bench_core SET QUERY_STORE CLEAR')
   const before = await waits()
@@ -102,7 +98,6 @@ export async function observeSql(planPrefix) {
   }
 }
 
-/** Attend la fin de la reprise, importe les encaissements et vérifie les règles. */
 export async function verify({ limitMs = 60_000 } = {}) {
   const started = Date.now()
   let pending

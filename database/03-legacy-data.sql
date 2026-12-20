@@ -4,7 +4,6 @@ USE bench_core;
 GO
 SET NOCOUNT ON;
 GO
--- Table de numéros, pour générer par lots sans boucle rangée par rangée.
 CREATE TABLE bench.numbers (n int NOT NULL PRIMARY KEY);
 INSERT bench.numbers WITH (TABLOCK)
 SELECT TOP (500000) ROW_NUMBER() OVER (ORDER BY (SELECT NULL))
@@ -132,7 +131,6 @@ BEGIN
     RAISERROR('sale_registry : %d rangées', 0, 1, @start) WITH NOWAIT;
 END
 GO
--- Le bon dont le fournisseur n'a aucun code.
 UPDATE legacy.sale_registry SET batch_code = 'B041'
 WHERE sale_id = (SELECT MIN(sale_id) FROM legacy.sale_registry WHERE sale_id > 600000 AND kind = 'V' AND status = 'A' AND valid_until > '2030-01-01');
 GO

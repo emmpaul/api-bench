@@ -57,7 +57,6 @@ BEGIN
     -- L'expiration part de la fin de la recherche, qui peut durer des secondes en variante A.
     DECLARE @expires_at datetime2(3) = DATEADD(hour, 2, SYSUTCDATETIME());
     UPDATE app.code_attempt SET failed = 0 WHERE attempt_id = @attempt_id;
-    -- Seule l'empreinte du jeton est gardée.
     INSERT app.session (token_hash, kind, sale_id, card_id, catalog_id, created_at, expires_at)
     VALUES (HASHBYTES('SHA2_256', @token), @kind, @sale_id, @card_id, @catalog_id, SYSUTCDATETIME(), @expires_at);
     SELECT 'ok' AS outcome, @token AS token, CAST(CASE @kind WHEN 'C' THEN 'card' ELSE 'voucher' END AS varchar(10)) AS kind,
@@ -99,8 +98,6 @@ BEGIN
     SELECT 'ok' AS outcome;
 END
 GO
--- Cœur commun à HoldOrder et LockOrder. Doit être appelé dans une transaction.
--- @debit = 1 retire le solde tout de suite (hold) ; 0 garde seulement la ligne verrouillée (lock).
 CREATE OR ALTER PROCEDURE app.PlaceOrder
     @token varchar(200), @attempt_key varchar(64), @mode varchar(4), @outcome varchar(20) OUTPUT,
     @order_number varchar(20) OUTPUT, @status varchar(10) OUTPUT, @credit_amount decimal(12,2) OUTPUT
@@ -159,7 +156,6 @@ BEGIN
     SET @outcome = CASE @mode WHEN 'hold' THEN 'held' ELSE 'locked' END;
 END
 GO
--- Écrit la commande confirmée dans les tables de l'ancien système et vide le panier.
 CREATE OR ALTER PROCEDURE app.WriteLegacyOrder @order_number varchar(64)
 AS
 BEGIN

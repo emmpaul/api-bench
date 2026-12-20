@@ -1,4 +1,3 @@
--- Caisse externe simulée : débite les mêmes cartes que le portail, sans passer par lui.
 USE bench_core;
 GO
 SET QUOTED_IDENTIFIER ON;

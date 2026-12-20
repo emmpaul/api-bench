@@ -2,7 +2,6 @@ using AspNetCoreApi.Data;
 
 namespace AspNetCoreApi.Checkout;
 
-/// <summary>Reprise du mode hold : tranche les commandes restées en attente, toutes les 5 secondes.</summary>
 public sealed class OrderRecovery(IServiceScopeFactory scopes, ILogger<OrderRecovery> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);

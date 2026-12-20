@@ -14,7 +14,6 @@ public enum ChargeState
 
 public sealed record ChargeResult(ChargeState State, string? ChargeId = null, decimal Amount = 0m)
 {
-    /// <summary>La carte couvre tout : rien à encaisser.</summary>
     public static readonly ChargeResult NotNeeded = new(ChargeState.Approved);
 }
 
@@ -26,7 +25,6 @@ public sealed class PaymentClient(HttpClient http)
         Converters = { new MoneyJsonConverter() },
     };
 
-    /// <summary>Encaisse ; si la réponse ne vient pas, demande au service ce qu'il a enregistré.</summary>
     public async Task<ChargeResult> ChargeAsync(string orderNumber, decimal amount, string paymentToken)
     {
         try
@@ -39,7 +37,6 @@ public sealed class PaymentClient(HttpClient http)
         }
         catch (Exception exception) when (IsUnreachable(exception))
         {
-            // Le GET qui suit tranche.
         }
 
         return await FindAsync(orderNumber, CancellationToken.None);

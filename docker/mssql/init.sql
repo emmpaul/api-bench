@@ -1,4 +1,3 @@
--- Une base par framework pour isoler les migrations.
 IF DB_ID('bench_aspnetcore') IS NULL CREATE DATABASE bench_aspnetcore;
 GO
 IF DB_ID('bench_abp') IS NULL CREATE DATABASE bench_abp;

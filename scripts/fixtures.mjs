@@ -1,4 +1,3 @@
-// Remet la base et le paiement à l'état initial, puis écrit contract/conformance/fixtures.json.
 import { writeFileSync } from 'node:fs'
 import { query } from './lib/sql.mjs'
 

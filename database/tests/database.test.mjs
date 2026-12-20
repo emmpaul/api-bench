@@ -1,4 +1,3 @@
-// Droits, procédure legacy, règles des procédures et vérifications. Remet la base à l'état initial.
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { query, runFile, runSql } from '../../scripts/lib/sql.mjs'

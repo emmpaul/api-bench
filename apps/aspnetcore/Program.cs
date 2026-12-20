@@ -17,7 +17,6 @@ if (configuration["PORT"] is { Length: > 0 } port)
     builder.WebHost.UseUrls($"http://+:{port}");
 }
 
-// Réglages typés, vérifiés au démarrage.
 builder.Services.AddOptions<CoreDbOptions>().Bind(configuration).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<PaymentOptions>().Bind(configuration).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<CheckoutOptions>().Bind(configuration).ValidateDataAnnotations().ValidateOnStart();
@@ -70,7 +69,6 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     ExceptionHandler = context =>
     {
-        // Le serveur a refusé la requête elle-même : corps trop gros, en-têtes invalides, etc.
         if (context.Features.Get<IExceptionHandlerFeature>()?.Error is BadHttpRequestException)
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
@@ -83,7 +81,6 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
     SuppressDiagnosticsCallback = context => context.HttpContext.RequestAborted.IsCancellationRequested,
 });
 
-// Réponses d'erreur sans corps, produites par le routage ou par MVC.
 app.UseStatusCodePages(context =>
 {
     var response = context.HttpContext.Response;

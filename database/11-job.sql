@@ -11,7 +11,6 @@ EXEC dbo.sp_add_jobserver @job_name = N'bench_core refresh', @server_name = N'(l
 GO
 USE bench_core;
 GO
--- Retire tout ce qu'une variante a pu ajouter.
 CREATE OR ALTER PROCEDURE bench.DropVariant
 AS
 BEGIN

@@ -67,7 +67,6 @@ CREATE TABLE app.booking (
     created_at       datetime2(3) NOT NULL
 );
 GO
--- Tables de lecture de la variante C. Remplies seulement quand elle est active.
 CREATE TABLE app.product_read (
     catalog_id  int            NOT NULL,
     lang        nchar(2)       NOT NULL,
